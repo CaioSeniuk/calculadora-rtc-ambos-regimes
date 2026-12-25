@@ -139,15 +139,15 @@ flowchart TD
 
 - **Compra governamental:** União concentra tudo na CBS. Demais entes passam para o IBS uma fração
   da CBS: 0 (2027-28), 10% (2029), 20% (2030), 30% (2031), 40% (2032), 100% (2033+).
-- **Arredondamento:** *half-even*; valores com 2 casas. Em .NET: `decimal` com `MidpointRounding.ToEven`.
+- **Arredondamento:** *half-even*; valores com 2 casas. Em .NET: `ArredondamentoUtils` sobre um
+  `BigDecimal` próprio (`System.Numerics.BigInteger` + escala), porque `decimal` tem só 28-29 dígitos
+  e a alíquota chega com até 34 casas.
 - **Tabelas:** `TIPO_DFE_CALCULO_`, `REGIME_APURACAO_`, `ENQUADRAMENTO_REGIME_`,
   `TIPO_RECEITA_BRUTA_`, `ATIVIDADE_` e `TRANSICAO_ALIQUOTA_COMPRA_GOV_` (sufixo `SIMPLES_NACIONAL`).
 
 ## Pontos a confirmar antes de codar
 
 - Ordem exata e resultado de cada regra de ISS (`EscolhaParAliquotasService`).
-- Precisão: o Java usa `BigDecimal` com até 34 casas na alíquota; `decimal` do .NET tem 28-29 dígitos.
-- Rateio de centavos por maior resto (`ArredondamentoUtils.ratearValorFiscal`): verificar onde é usado.
 - Regras específicas de `tpRBSN` para NFS-e.
 
 ## Diretórios e testes
@@ -178,7 +178,7 @@ esperados. Cada etapa só termina quando os testes correspondentes passam.
 
 | Grupo | Classes de teste |
 |---|---|
-| unitários / shared | `Teste_ArredondamentoUtils`, `Teste_ArredondamentoUtilsCopiaUnica`, `Teste_ArquiteturaArredondamento` |
+| unitários / shared | `Teste_ArredondamentoUtils`, `Teste_ArquiteturaArredondamento`, `Teste_BigDecimal` (só no .NET) |
 | unitários / simplesnacional | `Teste_SimplesNacionalCalculoService`, `Teste_EfeitosPorFamiliaSimples`, `Teste_EscolhaParAliquotasService`, `Teste_SimplesNacionalObservabilidadeService`, `Teste_ItemSimplesJsonAliasTest` |
 | unitários / atividadesimples | `Teste_AtividadeSimplesService`, `Teste_DerivacaoAnexosSimples` |
 | unitários / nomenclatura | `Teste_NcmNbsAplicavelService_TabelaVerdade`, `Teste_ValidacaoNomenclaturaService` |
@@ -189,6 +189,8 @@ esperados. Cada etapa só termina quando os testes correspondentes passam.
 
 Ferramentas: xUnit nos unitários e `WebApplicationFactory<Program>` nos de integração. Os testes de
 arquitetura leem o código-fonte Java e precisam ser adaptados para o C#.
+`Teste_ArredondamentoUtilsCopiaUnica` não foi portado: ele garante que as cópias da classe em dois
+projetos Java são iguais, e aqui há uma só.
 
 ## Contratos OpenAPI
 

@@ -1,2 +1,61 @@
-# calculadora-rtc-ambos-regimes
-Sistema que realiza o cálculo da CBS, do IBS e do Imposto Seletivo (Reforma Tributária do Consumo — LC 214/2025) nas operações do regime geral e Regime Simples Nacional
+# Calculadora RTC
+
+![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)
+![C#](https://img.shields.io/badge/C%23-239120?logo=csharp&logoColor=white)
+![License](https://img.shields.io/github/license/caioseniuk/calculadora-rtc-ambos-regimes)
+
+Sistema web que calcula **CBS**, **IBS** e **Imposto Seletivo (IS)** da Reforma Tributária do Consumo ([LC 214/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp214.htm)), tanto no **Regime Regular** quanto no **Simples Nacional**.
+
+## Sobre o projeto
+
+Este projeto é uma reescrita (*port*) para **.NET 10** das calculadoras oficiais da Receita Federal do Brasil:
+
+- [calculadora-rtc-regime-regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular)
+- [calculadora-rtc-simples-nacional](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional)
+
+Além do cálculo, traz uma **interface web interativa** e **banco de dados local** para persistir os resultados.
+
+## Funcionalidades
+
+- Cálculo de CBS, IBS e Imposto Seletivo
+- Suporte aos regimes **Regular** e **Simples Nacional**
+- Interface web interativa
+- Persistência local dos cálculos
+
+## Tecnologias
+
+| Camada | Tecnologia |
+|---|---|
+| Back-end | .NET 10 (ASP.NET Core Web API) |
+| Front-end | Em definição |
+| Banco de dados | Local, com persistência |
+
+## Estrutura
+
+```
+.
+├── backend/
+│   ├── CalculadoraRtc.Api/     # API em .NET
+│   └── CalculadoraRtc.Tests/   # testes unitários e de integração
+└── frontend/   # Interface web
+```
+
+## Como executar
+
+Pré-requisito: [SDK do .NET 10](https://dotnet.microsoft.com/download).
+
+```bash
+git clone https://github.com/caioseniuk/calculadora-rtc-ambos-regimes.git
+cd calculadora-rtc-ambos-regimes/backend
+dotnet run --project CalculadoraRtc.Api
+```
+
+Para rodar os testes, na pasta `backend/`:
+
+```bash
+dotnet test
+```
+
+## Licença
+
+Distribuído sob a licença descrita em [LICENSE](LICENSE).

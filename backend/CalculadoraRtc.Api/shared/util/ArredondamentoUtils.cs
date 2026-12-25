@@ -99,6 +99,18 @@ public static class ArredondamentoUtils
         return valor.SetScale(escala, Modo).ToString();
     }
 
+    /// <summary>Texto pt-BR com milhar, para a memória de cálculo. Exemplo: 1234.5 vira "1.234,50".</summary>
+    public static string FormatarPtBr(BigDecimal valor, int casasMin, int casasMax)
+    {
+        var texto = valor.SetScale(casasMax, Modo).ToString().TrimStart('-');
+        var (inteiro, fracao) = (texto.Split('.')[0], texto.Split('.')[1]);
+        for (var posicao = inteiro.Length - 3; posicao > 0; posicao -= 3)
+            inteiro = inteiro.Insert(posicao, ".");
+        var casas = Math.Max(casasMin, fracao.TrimEnd('0').Length);
+        // Como o DecimalFormat do Java, o sinal fica mesmo quando o valor arredonda para zero.
+        return $"{(valor.ValorSemEscala.Sign < 0 ? "-" : "")}{inteiro},{fracao[..casas]}";
+    }
+
     private static void DistribuirCentavos(
         List<BigDecimal> parcelas, IReadOnlyList<BigDecimal> exatas, int centavosFaltantes)
     {

@@ -164,6 +164,15 @@ public class Teste_ArredondamentoUtils
     public void FormatarQuantidade_inteiroOu4Casas(string entrada, string esperado) =>
         Assert.Equal(esperado, FormatarQuantidade(N(entrada)));
 
+    [Theory]
+    [InlineData("1234567.5", 2, 2, "1.234.567,50")]
+    [InlineData("100", 2, 2, "100,00")]
+    [InlineData("1.525", 2, 4, "1,525")]
+    [InlineData("-1000.005", 2, 2, "-1.000,00")]
+    [InlineData("-0.001", 2, 2, "-0,00")]
+    public void FormatarPtBr_comoODecimalFormat(string entrada, int min, int max, string esperado) =>
+        Assert.Equal(esperado, FormatarPtBr(N(entrada), min, max));
+
     private static void AssertAMenosDeUmCentavo(BigDecimal parcela, BigDecimal exata)
     {
         var diferenca = parcela - exata;

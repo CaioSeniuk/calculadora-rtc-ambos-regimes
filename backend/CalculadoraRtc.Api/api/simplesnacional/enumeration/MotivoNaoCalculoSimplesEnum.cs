@@ -15,7 +15,6 @@ public enum MotivoNaoCalculoSimplesEnum
 
 public static class MotivoNaoCalculoSimplesExtensions
 {
-    /// <summary>Descrição para o usuário. Exemplo: <c>CATIVSN_DESCONHECIDO.Descrever("99")</c>.</summary>
     public static string Descrever(this MotivoNaoCalculoSimplesEnum codigo, params object[] parametros)
     {
         var texto = codigo switch
@@ -35,7 +34,6 @@ public static class MotivoNaoCalculoSimplesExtensions
         return parametros.Length == 0 ? texto : string.Format(CultureInfo.InvariantCulture, texto, parametros);
     }
 
-    /// <summary>O motivo como valor da resposta. Exemplo: <c>REGIME_SOMENTE_RECEITA.Motivo()</c>.</summary>
     public static MotivoEstadoSimplesDomain Motivo(
         this MotivoNaoCalculoSimplesEnum codigo, params object[] parametros) =>
         new(codigo, codigo.Descrever(parametros));

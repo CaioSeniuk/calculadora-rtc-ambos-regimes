@@ -5,7 +5,6 @@ namespace CalculadoraRtc.Api.Shared.Util;
 
 /// <summary>
 /// Decimal exato (inteiro × 10^-Escala), com a semântica do java.math.BigDecimal usada pelo cálculo.
-/// Exemplo: <c>BigDecimal.Parse("1.25") * BigDecimal.Parse("0.4")</c> é 0.500.
 /// </summary>
 // System.Decimal não serve: 28-29 dígitos, e a alíquota do PGDAS chega com até 34 casas.
 // Como no equals do Java, a igualdade considera a escala (2.0 != 2.00); CompareTo compara o valor.
@@ -18,10 +17,8 @@ public readonly partial record struct BigDecimal(BigInteger ValorSemEscala, int 
 
     public static BigDecimal One => new(BigInteger.One, 0);
 
-    /// <summary>Quantidade de dígitos significativos. Exemplo: 0.0012 tem 2.</summary>
     public int Precisao => ContarDigitos(ValorSemEscala);
 
-    /// <summary>Lê texto com ponto decimal e expoente opcional. Exemplo: <c>Parse("0E-8")</c>.</summary>
     public static BigDecimal Parse(string texto)
     {
         if (texto.Length > TamanhoMaximoDoTexto || Formato().Match(texto) is not { Success: true } partes)
@@ -46,10 +43,6 @@ public readonly partial record struct BigDecimal(BigInteger ValorSemEscala, int 
     public static BigDecimal operator *(BigDecimal a, BigDecimal b) =>
         new(a.ValorSemEscala * b.ValorSemEscala, a.Escala + b.Escala);
 
-    /// <summary>
-    /// Quociente com <paramref name="digitos"/> dígitos significativos, half-even.
-    /// Exemplo: <c>One.Divide(Parse("4"), 34)</c> é 0.25.
-    /// </summary>
     public BigDecimal Divide(BigDecimal divisor, int digitos)
     {
         var escalaPreferida = Escala - divisor.Escala;
@@ -67,34 +60,26 @@ public readonly partial record struct BigDecimal(BigInteger ValorSemEscala, int 
         return resultado.Precisao > digitos ? new(quociente / 10, resultado.Escala - 1) : resultado;
     }
 
-    /// <summary>
-    /// Muda a escala; aceita ToEven e ToZero (truncar). Exemplo: 2.005 com 2 casas e ToEven é 2.00.
-    /// </summary>
     public BigDecimal SetScale(int escala, MidpointRounding modo) => escala >= Escala
         ? new(ElevarPara(escala), escala)
         : new(DividirInteiros(ValorSemEscala, Potencia(Escala - escala), modo), escala);
 
-    /// <summary>Exemplo: 1.25 movido 2 casas à esquerda é 0.0125.</summary>
     public BigDecimal MovePointLeft(int casas)
     {
         var escala = Escala + casas;
         return escala >= 0 ? new(ValorSemEscala, escala) : new(ValorSemEscala * Potencia(-escala), 0);
     }
 
-    /// <summary>Exemplo: 0.0125 movido 2 casas à direita é 1.25.</summary>
     public BigDecimal MovePointRight(int casas) => MovePointLeft(-casas);
 
-    /// <summary>Exemplo: 1000 vira 1 com escala -3.</summary>
     public BigDecimal StripTrailingZeros() => ValorSemEscala.IsZero ? Zero : RemoverZeros(int.MinValue);
 
-    /// <summary>Compara o valor, ignorando a escala. Exemplo: 2.0 e 2.00 dão 0.</summary>
     public int CompareTo(BigDecimal outro)
     {
         var escala = Math.Max(Escala, outro.Escala);
         return ElevarPara(escala).CompareTo(outro.ElevarPara(escala));
     }
 
-    /// <summary>Texto sem notação científica. Exemplo: "-0.05".</summary>
     public override string ToString()
     {
         var digitos = BigInteger.Abs(ValorSemEscala).ToString();

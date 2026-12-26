@@ -2,8 +2,6 @@ using CalculadoraRtc.Api.Shared.Util;
 
 namespace CalculadoraRtc.Api.SimplesNacional.Entity;
 
-/// <summary>Linha da tabela TIPO_RECEITA_BRUTA_SIMPLES_NACIONAL: o efeito de cada tpRBSN no cálculo.</summary>
-// VocabularioRegime entra junto com a consulta que o usa (etapa do banco).
 public class TipoReceitaBrutaSimples
 {
     public long Id { get; set; }

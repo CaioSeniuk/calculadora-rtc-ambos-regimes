@@ -25,7 +25,7 @@ public class SimplesNacionalObservabilidadeService(
         var contexto = MontarContexto(operacao, baseUrl);
         // em sequência: o índice original define os ponteiros de erro, e a ordenação é estável
         var objetos = operacao.Itens!
-            .Select((item, index) => processador.Processar(item, index, contexto, baseUrl))
+            .Select((item, index) => processador.Processar(item ?? new ItemSimplesInput(), index, contexto, baseUrl))
             .OrderBy(objeto => objeto.NObj)
             .ToList();
         var oper = new OperacaoSimplesDomain

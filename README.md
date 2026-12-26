@@ -26,6 +26,8 @@ Além do cálculo, traz uma **interface web interativa** e **banco de dados loca
 
 Ao atualizar para uma versão nova da Receita, atualize esta tabela e a versão do projeto no mesmo PR.
 
+O que o port faz de forma diferente do Java está em [docs/diferencas-para-a-receita.md](docs/diferencas-para-a-receita.md).
+
 ## Funcionalidades
 
 - Cálculo de CBS, IBS e Imposto Seletivo

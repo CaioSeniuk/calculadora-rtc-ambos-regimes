@@ -36,7 +36,8 @@ Além do cálculo, traz uma **interface web interativa** e **banco de dados loca
 .
 ├── backend/
 │   ├── CalculadoraRtc.Api/     # API em .NET
-│   └── CalculadoraRtc.Tests/   # testes unitários e de integração
+│   ├── CalculadoraRtc.Tests/   # testes unitários e de integração
+│   └── flyway/                 # scripts que geram o banco de referência
 └── frontend/   # Interface web
 ```
 
@@ -48,6 +49,12 @@ Pré-requisito: [SDK do .NET 10](https://dotnet.microsoft.com/download).
 git clone https://github.com/caioseniuk/calculadora-rtc-ambos-regimes.git
 cd calculadora-rtc-ambos-regimes/backend
 dotnet run --project CalculadoraRtc.Api
+```
+
+Para gerar o banco de referência, ainda em `backend/`:
+
+```bash
+dotnet run --project CalculadoraRtc.Api -- gerar-banco
 ```
 
 Para rodar os testes, na pasta `backend/`:

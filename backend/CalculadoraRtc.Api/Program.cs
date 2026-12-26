@@ -1,3 +1,12 @@
+using CalculadoraRtc.Api.Shared.Db;
+
+// O dotnet run executa na pasta do projeto; o destino é o mesmo caminho relativo do Java.
+if (args is ["gerar-banco"])
+{
+    MigracaoBancoDados.Gerar("../flyway/sql", "calculadora/db/calculadora-pro.db");
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();

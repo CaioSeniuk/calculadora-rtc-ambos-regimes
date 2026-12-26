@@ -56,3 +56,6 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# banco gerado por backend/flyway
+backend/CalculadoraRtc.Api/calculadora/

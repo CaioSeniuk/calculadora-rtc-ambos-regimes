@@ -61,7 +61,7 @@ flowchart TB
     subgraph dados["Acesso a dados"]
         param["ParametroCalculoSimplesService"]
         repos["Repositories (JPA)"]
-        db[("SQLite somente leitura<br/>gerado pelo flyway/ do regime-regular")]
+        db[("SQLite somente leitura<br/>gerado por backend/flyway/, cópia do regime-regular")]
     end
 
     cliente --> cSN & cAtv & cVer

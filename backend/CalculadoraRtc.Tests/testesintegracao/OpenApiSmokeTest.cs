@@ -1,11 +1,9 @@
 using System.Net;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace CalculadoraRtc.Tests.TestesIntegracao;
 
-public class OpenApiSmokeTest(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+public class OpenApiSmokeTest(ApiComBanco factory) : IClassFixture<ApiComBanco>
 {
     [Fact]
     public async Task OpenApiDocumentIsServed()

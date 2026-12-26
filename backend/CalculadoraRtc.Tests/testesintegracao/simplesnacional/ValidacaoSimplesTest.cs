@@ -21,7 +21,10 @@ public class ValidacaoSimplesTest(BancoGerado gerado) : IClassFixture<BancoGerad
         Itens = [new ItemSimplesInput { Numero = 1 }],
     };
 
-    private List<string> Validar(OperacaoSimplesInput operacao)
+    private List<string> Validar(OperacaoSimplesInput operacao) =>
+        Validador().Validar(operacao, "").Select(erro => $"{erro.Code} {erro.Pointer}").ToList();
+
+    private ValidacaoGlobalSimples Validador()
     {
         var banco = new BancoReferencia(gerado.Arquivo);
         var parametros = new ParametroCalculoSimplesService(
@@ -30,10 +33,13 @@ public class ValidacaoSimplesTest(BancoGerado gerado) : IClassFixture<BancoGerad
             new EnquadramentoRegimeSimplesRepository(banco),
             new TransicaoAliquotaCompraGovSimplesRepository(banco),
             new SituacaoIssParAliquotaSimplesRepository(banco));
-        return new ValidacaoGlobalSimples(parametros).Validar(operacao, "")
-            .Select(erro => $"{erro.Code} {erro.Pointer}")
-            .ToList();
+        return new ValidacaoGlobalSimples(parametros);
     }
+
+    [Fact]
+    public void CrtAusente_mensagemIgualADoJava() => Assert.Equal(
+        "O Código de Regime Tributário (CRT) é obrigatório e deve ser 1, 2, 3 ou 4, recebido: 'null'.",
+        Assert.Single(Validador().Validar(Valida with { CRT = null }, "")).Detail);
 
     [Fact]
     public void OperacaoValida_semErros() => Assert.Empty(Validar(Valida));

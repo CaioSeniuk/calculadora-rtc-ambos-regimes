@@ -60,6 +60,13 @@ public class Teste_ValidacaoDecimalSimples
     }
 
     [Fact]
+    public void Nbsp_naoEhBranco_comoNoJava()
+    {
+        Assert.Null(ValidacaoDecimalSimples.ValidarAliquota("\u00a0", false, Base, _collector));
+        Assert.Single(_collector.Erros);
+    }
+
+    [Fact]
     public void ValorObrigatorioAusente()
     {
         Assert.Null(ValidacaoDecimalSimples.ValidarDecimal(null, Base, _collector));

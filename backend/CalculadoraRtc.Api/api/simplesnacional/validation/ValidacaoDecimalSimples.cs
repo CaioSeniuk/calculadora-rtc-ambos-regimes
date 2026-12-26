@@ -26,7 +26,7 @@ public static partial class ValidacaoDecimalSimples
     public static BigDecimal? ValidarAliquota(
         string? valor, bool exigida, CampoDecimalSimples campo, ItemCollectorSimples collector)
     {
-        if (!string.IsNullOrWhiteSpace(valor))
+        if (!TextoEntradaSimples.EmBranco(valor))
             return Converter(valor, FormatoAliquota(), DescricaoFormatoAliquota, campo, collector);
         if (exigida)
             collector.AddErroValidacao(campo.CodigoAusente!, campo.Nome,
@@ -37,7 +37,7 @@ public static partial class ValidacaoDecimalSimples
     /// <summary>Valor monetário obrigatório. Exemplo: <c>ValidarDecimal(item.BaseCalculo, campo, collector)</c>.</summary>
     public static BigDecimal? ValidarDecimal(string? valor, CampoDecimalSimples campo, ItemCollectorSimples collector)
     {
-        if (!string.IsNullOrWhiteSpace(valor))
+        if (!TextoEntradaSimples.EmBranco(valor))
             return Converter(valor, FormatoValor(), DescricaoFormatoValor, campo, collector);
         collector.AddErroValidacao(campo.CodigoAusente!, campo.Nome, "O campo é obrigatório e não foi informado.");
         return null;
@@ -49,7 +49,7 @@ public static partial class ValidacaoDecimalSimples
     /// </summary>
     public static void ValidarImpostoSeletivoNaoAdmitido(string? valor, ItemCollectorSimples collector)
     {
-        if (string.IsNullOrWhiteSpace(valor))
+        if (TextoEntradaSimples.EmBranco(valor))
             return;
         var campo = new CampoDecimalSimples("valorImpostoSeletivo", null, CodigoValidacaoSimples.IS_INVALIDO);
         if (Converter(valor, FormatoValor(), DescricaoFormatoValor, campo, collector) is { ValorSemEscala.IsZero: false })

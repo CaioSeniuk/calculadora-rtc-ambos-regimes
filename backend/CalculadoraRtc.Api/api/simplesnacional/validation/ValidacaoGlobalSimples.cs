@@ -17,9 +17,9 @@ public class ValidacaoGlobalSimples(ParametroCalculoSimplesService parametroServ
     public List<ErroDetalhe> Validar(OperacaoSimplesInput operacao, string baseUrl)
     {
         var erros = new Erros(baseUrl);
-        if (string.IsNullOrWhiteSpace(operacao.Id))
+        if (EmBranco(operacao.Id))
             erros.Add(CodigoValidacaoSimples.DADO_GLOBAL_AUSENTE, "id", "O identificador da operação (id) é obrigatório.");
-        if (string.IsNullOrWhiteSpace(operacao.Versao))
+        if (EmBranco(operacao.Versao))
             erros.Add(CodigoValidacaoSimples.DADO_GLOBAL_AUSENTE, "versao", "A versão do payload (versao) é obrigatória.");
         var data = ValidarData(operacao.Data, erros);
         ValidarTpDoc(operacao.TpDoc, data, erros);
@@ -41,7 +41,7 @@ public class ValidacaoGlobalSimples(ParametroCalculoSimplesService parametroServ
     private static DateOnly? ValidarData(string? texto, Erros erros)
     {
         var data = Data(texto);
-        if (string.IsNullOrWhiteSpace(texto))
+        if (EmBranco(texto))
             erros.Add(CodigoValidacaoSimples.DATA_INVALIDA, "data", "A data do fato gerador é obrigatória.");
         else if (data is null)
             erros.Add(CodigoValidacaoSimples.DATA_INVALIDA, "data", $"Data inválida, recebido: '{texto}' (esperado YYYY-MM-DD).");
@@ -50,7 +50,7 @@ public class ValidacaoGlobalSimples(ParametroCalculoSimplesService parametroServ
 
     private void ValidarTpDoc(string? texto, DateOnly? data, Erros erros)
     {
-        if (string.IsNullOrWhiteSpace(texto))
+        if (EmBranco(texto))
         {
             erros.Add(CodigoValidacaoSimples.TPDOC_AUSENTE, "tpDoc",
                 "O tipo de documento fiscal (tpDoc) é obrigatório e não foi informado.");
@@ -74,11 +74,11 @@ public class ValidacaoGlobalSimples(ParametroCalculoSimplesService parametroServ
         {
             erros.Add(CodigoValidacaoSimples.CRT_INVALIDO, "CRT",
                 "O Código de Regime Tributário (CRT) é obrigatório e deve ser 1, 2, 3 ou 4, " +
-                $"recebido: '{operacao.CRT}'.");
+                $"recebido: '{operacao.CRT ?? "null"}'.");
             return;
         }
 
-        var informado = !string.IsNullOrWhiteSpace(operacao.TpRegimeIBSCBS);
+        var informado = !EmBranco(operacao.TpRegimeIBSCBS);
         var tpRegime = informado ? Inteiro(operacao.TpRegimeIBSCBS) : null;
         if (informado && tpRegime is not (1 or 2))
         {
@@ -121,7 +121,7 @@ public class ValidacaoGlobalSimples(ParametroCalculoSimplesService parametroServ
 
     private static void ValidarTpEnteGov(string? texto, Erros erros)
     {
-        if (!string.IsNullOrWhiteSpace(texto) && Inteiro(texto) is not (>= 1 and <= 4))
+        if (!EmBranco(texto) && Inteiro(texto) is not (>= 1 and <= 4))
             erros.Add(CodigoValidacaoSimples.TPENTEGOV_INVALIDO, "tpEnteGov",
                 $"Tipo de ente governamental inválido, recebido: '{texto}' (esperado 1, 2, 3 ou 4).");
     }

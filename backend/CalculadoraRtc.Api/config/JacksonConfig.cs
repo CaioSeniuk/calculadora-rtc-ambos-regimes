@@ -23,11 +23,15 @@ public static class JacksonConfig
         return services;
     }
 
-    private static void Configurar(JsonSerializerOptions json)
+    /// <summary>
+    /// Contrato JSON do Java sobre os padrões Web. Exemplo: <c>Configurar(new(JsonSerializerDefaults.Web))</c>.
+    /// </summary>
+    public static void Configurar(JsonSerializerOptions json)
     {
         json.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
         json.PropertyNameCaseInsensitive = false;
         json.Converters.Add(new OffsetDateTimeCustomDeserializer());
+        json.Converters.Add(new TextoCustomDeserializer());
         // Jackson escreve o nome do enum, não o número.
         json.Converters.Add(new JsonStringEnumConverter());
     }

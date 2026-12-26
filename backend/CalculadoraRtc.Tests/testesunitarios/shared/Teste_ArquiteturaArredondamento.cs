@@ -21,7 +21,7 @@ public class Teste_ArquiteturaArredondamento
     [Fact]
     public void SoAClasseDaPoliticaArredonda()
     {
-        var raiz = Path.Combine(RaizDoBackend(), "CalculadoraRtc.Api");
+        var raiz = Path.Combine(RaizDoBackend.Caminho(), "CalculadoraRtc.Api");
         var arquivos = Directory.EnumerateFiles(raiz, "*.cs", SearchOption.AllDirectories)
             .Where(arquivo => !Path.GetRelativePath(raiz, arquivo).Split(Path.DirectorySeparatorChar)
                 .Any(pasta => pasta is "bin" or "obj"))
@@ -59,14 +59,5 @@ public class Teste_ArquiteturaArredondamento
     {
         var semComentarios = Comentarios.Replace(codigo, "");
         return Proibidos.SelectMany(regra => regra.Matches(semComentarios)).Select(achado => achado.Value);
-    }
-
-    private static string RaizDoBackend()
-    {
-        var pasta = new DirectoryInfo(AppContext.BaseDirectory);
-        while (pasta is not null && !File.Exists(Path.Combine(pasta.FullName, "CalculadoraRtc.slnx")))
-            pasta = pasta.Parent;
-        return pasta?.FullName ?? throw new DirectoryNotFoundException(
-            $"CalculadoraRtc.slnx não encontrado acima de {AppContext.BaseDirectory}.");
     }
 }

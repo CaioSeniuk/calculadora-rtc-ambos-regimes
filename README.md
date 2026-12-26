@@ -15,6 +15,17 @@ Este projeto é uma reescrita (*port*) para **.NET 10** das calculadoras oficiai
 
 Além do cálculo, traz uma **interface web interativa** e **banco de dados local** para persistir os resultados.
 
+## Versão de referência da Receita
+
+**Versão deste projeto: 0.1.0** (em desenvolvimento). Ela acompanha as versões abaixo; se a Receita publicar algo mais novo, este projeto está desatualizado.
+
+| Repositório da Receita | Versão | Commit | Data | O que usamos | Situação do port |
+|---|---|---|---|---|---|
+| [calculadora-rtc-simples-nacional](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional/releases) | 1.0.2 | [`a926d5a`](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional/commit/a926d5a) | 19/11/2026 | código do cálculo | em andamento |
+| [calculadora-rtc-regime-regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/releases) | 1.7.3 | [`0d4b073`](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/commit/0d4b073) | 26/11/2026 | scripts do banco (até a `V0074`) | cálculo ainda não iniciado |
+
+Ao atualizar para uma versão nova da Receita, atualize esta tabela e a versão do projeto no mesmo PR.
+
 ## Funcionalidades
 
 - Cálculo de CBS, IBS e Imposto Seletivo
@@ -36,7 +47,8 @@ Além do cálculo, traz uma **interface web interativa** e **banco de dados loca
 .
 ├── backend/
 │   ├── CalculadoraRtc.Api/     # API em .NET
-│   └── CalculadoraRtc.Tests/   # testes unitários e de integração
+│   ├── CalculadoraRtc.Tests/   # testes unitários e de integração
+│   └── flyway/                 # scripts que geram o banco de referência
 └── frontend/   # Interface web
 ```
 
@@ -48,6 +60,12 @@ Pré-requisito: [SDK do .NET 10](https://dotnet.microsoft.com/download).
 git clone https://github.com/caioseniuk/calculadora-rtc-ambos-regimes.git
 cd calculadora-rtc-ambos-regimes/backend
 dotnet run --project CalculadoraRtc.Api
+```
+
+Para gerar o banco de referência, ainda em `backend/`:
+
+```bash
+dotnet run --project CalculadoraRtc.Api -- gerar-banco
 ```
 
 Para rodar os testes, na pasta `backend/`:

@@ -13,17 +13,31 @@ namespace CalculadoraRtc.Api.SimplesNacional.Controller;
 public class SimplesNacionalController(
     SimplesNacionalObservabilidadeService observabilidadeService,
     SimplesNacionalErroService erroService,
-    VersaoAplicacaoService versaoAplicacaoService) : ControllerBase
+    VersaoAplicacaoService versaoAplicacaoService,
+    CalculoSimplesUnificadoService unificadoService) : ControllerBase
 {
     [HttpPost]
     [Consumes("application/json")]
+    [Obsolete("Use POST calculadora/observabilidade/simples-nacional/nao-assistido.")]
+    [EndpointDescription("Contrato 2.x, obsoleto: integrações novas devem usar /nao-assistido.")]
     public ActionResult<ObservabilidadeSimplesDomain> Calcular(OperacaoSimplesInput operacao)
     {
-        // Como o HttpUtils do Java: os links de erro levam só esquema e host.
-        var resultado = observabilidadeService.ProcessarOperacao(operacao, $"{Request.Scheme}://{Request.Host.Host}");
+        var resultado = observabilidadeService.ProcessarOperacao(operacao, BaseUrl());
         versaoAplicacaoService.AdicionarHeaders(Response.Headers);
         return resultado;
     }
+
+    [HttpPost("nao-assistido")]
+    [Consumes("application/json")]
+    public ActionResult<ObservabilidadeSimplesDomain> CalcularNaoAssistido(OperacaoSimplesNaoAssistidaInput operacao)
+    {
+        var resultado = unificadoService.Processar(operacao, BaseUrl());
+        versaoAplicacaoService.AdicionarHeaders(Response.Headers);
+        return resultado;
+    }
+
+    // Como o HttpUtils do Java: os links de erro levam só esquema e host.
+    private string BaseUrl() => $"{Request.Scheme}://{Request.Host.Host}";
 
     [HttpGet("erros")]
     public ActionResult<ErroDescricaoSimples> BuscarErro(string? codigo)

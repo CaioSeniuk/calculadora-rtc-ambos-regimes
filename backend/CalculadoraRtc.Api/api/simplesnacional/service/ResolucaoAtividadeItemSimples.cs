@@ -19,9 +19,8 @@ public class ResolucaoAtividadeItemSimples(IAtividadeCalculoSimples atividades)
     public AtividadeItemSimples Resolver(string? cAtivSN, TipoReceitaBrutaSimples? tipoReceita,
         ContextoItemSimples contexto, ItemCollectorSimples collector)
     {
-        if (TextoEntradaSimples.EmBranco(cAtivSN))
+        if (Normalizar(cAtivSN, contexto.NormalizarCAtivSN) is not { } codigo)
             return new(null, null, false);
-        var codigo = TextoEntradaSimples.Aparar(cAtivSN);
         var atividade = atividades.BuscarVigentesPorCAtivSN(codigo, contexto.Data).FirstOrDefault();
         if (atividade is null)
             return new(codigo, null, false);
@@ -33,6 +32,15 @@ public class ResolucaoAtividadeItemSimples(IAtividadeCalculoSimples atividades)
                 $"O código de atividade '{codigo}' (Operações não Tributáveis) é incompatível com " +
                 $"cClassTrib de tpRBSN={tipoReceita.Codigo}.");
         return new(codigo, atividade, true);
+    }
+
+    /// <summary>Exemplo: <c>Normalizar(" 7 ", true)</c> é "07"; em branco é nulo.</summary>
+    public static string? Normalizar(string? cAtivSN, bool completarZero)
+    {
+        if (TextoEntradaSimples.EmBranco(cAtivSN))
+            return null;
+        var codigo = TextoEntradaSimples.Aparar(cAtivSN);
+        return completarZero && codigo is [>= '0' and <= '9'] ? "0" + codigo : codigo;
     }
 
     public static MotivoEstadoSimplesDomain? MotivoNaoCalculo(

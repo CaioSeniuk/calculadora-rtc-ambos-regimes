@@ -16,7 +16,7 @@ public class ValidacaoGlobalSimples(IParametroOperacaoSimples parametroService)
     /// </summary>
     public List<ErroDetalhe> Validar(OperacaoSimplesInput operacao, string baseUrl)
     {
-        var erros = new Erros(baseUrl);
+        var erros = new ErrosGlobaisSimples(baseUrl);
         if (EmBranco(operacao.Id))
             erros.Add(CodigoValidacaoSimples.DADO_GLOBAL_AUSENTE, "id", "O identificador da operação (id) é obrigatório.");
         if (EmBranco(operacao.Versao))
@@ -38,7 +38,7 @@ public class ValidacaoGlobalSimples(IParametroOperacaoSimples parametroService)
         _ => RegimeCalculoSimplesEnum.CRT_3_TPREGIME_2,
     };
 
-    private static DateOnly? ValidarData(string? texto, Erros erros)
+    internal static DateOnly? ValidarData(string? texto, ErrosGlobaisSimples erros)
     {
         var data = Data(texto);
         if (EmBranco(texto))
@@ -48,7 +48,7 @@ public class ValidacaoGlobalSimples(IParametroOperacaoSimples parametroService)
         return data;
     }
 
-    private void ValidarTpDoc(string? texto, DateOnly? data, Erros erros)
+    private void ValidarTpDoc(string? texto, DateOnly? data, ErrosGlobaisSimples erros)
     {
         if (EmBranco(texto))
         {
@@ -67,31 +67,39 @@ public class ValidacaoGlobalSimples(IParametroOperacaoSimples parametroService)
                 $"Tipo de documento não suportado pelo cálculo do Simples Nacional, recebido: '{texto}'.");
     }
 
-    private static void ValidarRegime(OperacaoSimplesInput operacao, Erros erros)
+    private static void ValidarRegime(OperacaoSimplesInput operacao, ErrosGlobaisSimples erros)
     {
-        var crt = Inteiro(operacao.CRT);
+        if (LerRegimeCrt(operacao.CRT, operacao.TpRegimeIBSCBS, erros) is not var (crt, tpRegime))
+            return;
+        ValidarCombinacao(crt, tpRegime, erros);
+        ValidarEscopo(crt, tpRegime, erros);
+    }
+
+    /// <summary>Nulo quando um dos campos é inválido. Exemplo: <c>LerRegimeCrt("3", "2", erros)</c> é (3, 2).</summary>
+    internal static (int Crt, int? TpRegime)? LerRegimeCrt(string? textoCrt, string? textoTpRegime, ErrosGlobaisSimples erros)
+    {
+        var crt = Inteiro(textoCrt);
         if (crt is not (>= 1 and <= 4))
         {
             erros.Add(CodigoValidacaoSimples.CRT_INVALIDO, "CRT",
                 "O Código de Regime Tributário (CRT) é obrigatório e deve ser 1, 2, 3 ou 4, " +
-                $"recebido: '{operacao.CRT ?? "null"}'.");
-            return;
+                $"recebido: '{textoCrt ?? "null"}'.");
+            return null;
         }
 
-        var informado = !EmBranco(operacao.TpRegimeIBSCBS);
-        var tpRegime = informado ? Inteiro(operacao.TpRegimeIBSCBS) : null;
+        var informado = !EmBranco(textoTpRegime);
+        var tpRegime = informado ? Inteiro(textoTpRegime) : null;
         if (informado && tpRegime is not (1 or 2))
         {
             erros.Add(CodigoValidacaoSimples.TPREGIMEIBSCBS_INVALIDO, "tpRegimeIBSCBS",
-                $"Tipo de regime de apuração do IBS/CBS inválido, recebido: '{operacao.TpRegimeIBSCBS}' (esperado 1 ou 2).");
-            return;
+                $"Tipo de regime de apuração do IBS/CBS inválido, recebido: '{textoTpRegime}' (esperado 1 ou 2).");
+            return null;
         }
 
-        ValidarCombinacao(crt.Value, tpRegime, erros);
-        ValidarEscopo(crt.Value, tpRegime, erros);
+        return (crt.Value, tpRegime);
     }
 
-    private static void ValidarCombinacao(int crt, int? tpRegime, Erros erros)
+    internal static void ValidarCombinacao(int crt, int? tpRegime, ErrosGlobaisSimples erros)
     {
         var incompatibilidade = (crt, tpRegime) switch
         {
@@ -104,7 +112,7 @@ public class ValidacaoGlobalSimples(IParametroOperacaoSimples parametroService)
             erros.Add(CodigoValidacaoSimples.TPREGIMEIBSCBS_INCOMPATIVEL, "tpRegimeIBSCBS", incompatibilidade);
     }
 
-    private static void ValidarEscopo(int crt, int? tpRegime, Erros erros)
+    private static void ValidarEscopo(int crt, int? tpRegime, ErrosGlobaisSimples erros)
     {
         const string ForaDoEscopo = "Operação fora do escopo do cálculo do Simples Nacional: ";
         if (crt == 4)
@@ -119,18 +127,10 @@ public class ValidacaoGlobalSimples(IParametroOperacaoSimples parametroService)
                 ForaDoEscopo + "CRT=3 sem tpRegimeIBSCBS=2 (regime normal puro) não é Simples Nacional.");
     }
 
-    private static void ValidarTpEnteGov(string? texto, Erros erros)
+    internal static void ValidarTpEnteGov(string? texto, ErrosGlobaisSimples erros)
     {
         if (!EmBranco(texto) && Inteiro(texto) is not (>= 1 and <= 4))
             erros.Add(CodigoValidacaoSimples.TPENTEGOV_INVALIDO, "tpEnteGov",
                 $"Tipo de ente governamental inválido, recebido: '{texto}' (esperado 1, 2, 3 ou 4).");
-    }
-
-    private sealed class Erros(string baseUrl)
-    {
-        public List<ErroDetalhe> Lista { get; } = [];
-
-        public void Add(CodigoValidacaoSimples codigo, string campo, string detail) =>
-            Lista.Add(ErroGlobalSimples.De(codigo, campo, detail, baseUrl));
     }
 }

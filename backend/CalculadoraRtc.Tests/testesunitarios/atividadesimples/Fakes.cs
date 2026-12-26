@@ -1,3 +1,4 @@
+using CalculadoraRtc.Api.SimplesNacional.Enumeration;
 using CalculadoraRtc.Api.AtividadeSimples.Repository;
 using CalculadoraRtc.Api.SimplesNacional.Entity;
 using CalculadoraRtc.Api.SimplesNacional.Repository;
@@ -52,6 +53,9 @@ internal sealed class FakeClassificacaoVigenteSimples : IClassificacaoVigenteSim
 
 internal sealed class FakeParametroReceitaBruta : IParametroReceitaBruta
 {
+    public TipoReceitaBrutaSimples? BuscarTipoReceitaBruta(
+        int codigo, VocabularioRegimeSimplesEnum vocabulario, DateOnly data) => BuscarTipoReceitaBruta(codigo, data);
+
     public Dictionary<int, bool> VedadoPorTpRBSN { get; } = [];
 
     public TipoReceitaBrutaSimples? BuscarTipoReceitaBruta(int codigo, DateOnly data) =>

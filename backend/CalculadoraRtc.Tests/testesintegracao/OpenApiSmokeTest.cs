@@ -23,4 +23,18 @@ public class OpenApiSmokeTest(ApiComBanco factory) : IClassFixture<ApiComBanco>
         Assert.False(item.TryGetProperty("NBS", out _));
         Assert.Equal("string", schemas.GetProperty("BigDecimal").GetProperty("type").GetString());
     }
+
+    [Fact]
+    public async Task ServidorMaisCaminhoDoDocumentoRespondem()
+    {
+        var client = factory.WithWebHostBuilder(host => host.UseEnvironment("Development")).CreateClient();
+        var documento = JsonDocument.Parse(await client.GetStringAsync("/openapi/v1.json")).RootElement;
+        var servidor = documento.GetProperty("servers")[0].GetProperty("url").GetString()!.TrimEnd('/');
+        const string caminho = "/calculadora/observabilidade/simples-nacional/erros";
+        Assert.True(documento.GetProperty("paths").TryGetProperty(caminho, out _));
+
+        var resposta = await client.GetAsync($"{servidor}{caminho}?codigo=VSN-001");
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+    }
 }

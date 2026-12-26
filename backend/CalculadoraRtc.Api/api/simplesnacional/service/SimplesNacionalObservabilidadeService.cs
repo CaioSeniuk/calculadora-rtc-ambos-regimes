@@ -1,5 +1,4 @@
 using CalculadoraRtc.Api.Shared.ExceptionHandler;
-using CalculadoraRtc.Api.Shared.Util;
 using CalculadoraRtc.Api.SimplesNacional.ExceptionHandler;
 using CalculadoraRtc.Api.SimplesNacional.ExceptionHandler.Enumeration;
 using CalculadoraRtc.Api.SimplesNacional.Model.Input;
@@ -50,21 +49,12 @@ public class SimplesNacionalObservabilidadeService(
                 baseUrl);
         var tpEnteGov = TextoEntradaSimples.Inteiro(operacao.TpEnteGov);
         var tpDoc = TextoEntradaSimples.Inteiro(operacao.TpDoc)!.Value;
-        var fator = BuscarFatorTransicao(tpEnteGov, data, baseUrl);
+        var fator = parametros.FatorTransicaoDaOperacao(tpEnteGov, data, baseUrl);
         var documento = parametros.BuscarTipoDfeCalculo(tpDoc, data);
         var sigla = documento is null ? null : parametros.BuscarSiglaVigentePorId(documento.TipoDfeId, data);
         var ncmZero = documento is not null && parametros.PermiteNcmZeroVigentePorId(documento.TipoDfeId, data);
         return new(data, tpDoc, regime, tpEnteGov, fator, sigla, ncmZero);
     }
-
-    // A União (tpEnteGov=1) é regra estrutural, sem fator de transição.
-    private BigDecimal? BuscarFatorTransicao(int? tpEnteGov, DateOnly data, string baseUrl) =>
-        tpEnteGov is null or 1
-            ? null
-            : parametros.BuscarFatorTransicaoCompraGov(data)
-                ?? throw Indisponivel(CodigoValidacaoSimples.COMPRA_GOV_SEM_VIGENCIA, "tpEnteGov",
-                    "Não há parametrização de transição de compra governamental vigente " +
-                    $"para a data '{data:yyyy-MM-dd}'.", baseUrl);
 
     private static ErrosCalculoException Indisponivel(
         CodigoValidacaoSimples codigo, string campo, string detail, string baseUrl) =>

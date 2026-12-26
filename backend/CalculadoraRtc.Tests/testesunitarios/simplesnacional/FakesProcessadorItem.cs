@@ -1,3 +1,4 @@
+using CalculadoraRtc.Api.SimplesNacional.Enumeration;
 using CalculadoraRtc.Api.Shared.Util;
 using CalculadoraRtc.Api.SimplesNacional.Entity;
 using CalculadoraRtc.Api.SimplesNacional.Repository;
@@ -39,6 +40,9 @@ internal sealed class FakeAtividadeCalculo : IAtividadeCalculoSimples
 
 internal sealed class FakeParametroReceita : IParametroReceitaBruta
 {
+    public TipoReceitaBrutaSimples? BuscarTipoReceitaBruta(
+        int codigo, VocabularioRegimeSimplesEnum vocabulario, DateOnly data) => BuscarTipoReceitaBruta(codigo, data);
+
     public bool Existe { get; init; } = true;
     public bool ExigeAliquota { get; init; } = true;
     public bool VedadoNaoTributavel { get; init; }

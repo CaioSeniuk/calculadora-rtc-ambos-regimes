@@ -68,6 +68,9 @@ public static class InjecaoDependencias
     private static IServiceCollection AddOperacaoSimples(this IServiceCollection services) => services
         .AddSingleton<IParametroOperacaoSimples>(p => p.GetRequiredService<ParametroCalculoSimplesService>())
         .AddSingleton<SimplesNacionalObservabilidadeService>()
+        .AddSingleton<IParametroCalculoUnificado>(p => p.GetRequiredService<ParametroCalculoSimplesService>())
+        .AddSingleton<ValidacaoOperacaoUnificada>()
+        .AddSingleton<CalculoSimplesUnificadoService>()
         .AddSingleton<SimplesNacionalErroService>();
 
     private static IServiceCollection AddAtividadesSimples(this IServiceCollection services) => services

@@ -29,6 +29,17 @@ public class AtividadeSimplesControllerTest(ApiComBanco api) : IClassFixture<Api
             Assert.Equal($"{partes[1]}={partes[2]}", $"{partes[1]}={Texto(atividade, partes[1])}");
         });
 
+    [Theory]
+    [InlineData("?")]
+    [InlineData("/09?")]
+    public async Task RespostaDeSucesso_temOsHeadersDeVersao(string caminho)
+    {
+        var resposta = await _cliente.GetAsync($"{Endpoint}{caminho}{Data}");
+
+        Assert.True(resposta.Headers.Contains("X-CALC-APP-VERSION"));
+        Assert.True(resposta.Headers.Contains("X-CALC-DB-VERSION"));
+    }
+
     [Fact]
     public async Task DeveListarAsQuinzeAtividadesSemFiltro()
     {

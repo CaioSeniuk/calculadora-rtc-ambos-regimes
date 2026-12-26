@@ -65,6 +65,9 @@ dotnet run --project CalculadoraRtc.Api
 
 A API só sobe depois de o banco de referência ser gerado (`gerar-banco`).
 
+O `dotnet publish CalculadoraRtc.Api -c Release -o <pasta>` já gera o banco e o leva junto. Como o caminho
+do banco é relativo, inicie a API de dentro da pasta publicada: `dotnet CalculadoraRtc.Api.dll`.
+
 Para rodar os testes, na pasta `backend/`:
 
 ```bash

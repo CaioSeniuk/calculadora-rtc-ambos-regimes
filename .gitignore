@@ -59,3 +59,6 @@ nunit-*.xml
 
 # banco gerado por backend/flyway
 backend/CalculadoraRtc.Api/calculadora/
+
+# worktrees locais do Claude Code
+.claude/worktrees/

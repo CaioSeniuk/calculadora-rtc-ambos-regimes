@@ -13,9 +13,12 @@ public sealed class BancoGerado : IDisposable
     {
         var destino = Path.Combine(_pasta.FullName, "calculadora-pro.db");
         MigracaoBancoDados.Gerar(Path.Combine(RaizDoBackend.Caminho(), "flyway", "sql"), destino);
+        Arquivo = destino;
         Conexao = new SqliteConnection($"Data Source={destino};Mode=ReadOnly;Pooling=False");
         Conexao.Open();
     }
+
+    public string Arquivo { get; }
 
     public SqliteConnection Conexao { get; }
 

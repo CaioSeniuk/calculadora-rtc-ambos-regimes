@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace CalculadoraRtc.Tests.TestesIntegracao;
 
-// Sem equivalente no Java: só prova que a API sobe e que o ambiente de integração funciona.
 public class OpenApiSmokeTest(WebApplicationFactory<Program> factory)
     : IClassFixture<WebApplicationFactory<Program>>
 {

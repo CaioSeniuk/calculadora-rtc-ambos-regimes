@@ -9,14 +9,8 @@ namespace CalculadoraRtc.Tests.TestesUnitarios.SimplesNacional;
 // Porte de Teste_SimplesNacionalCalculoService.java, com os mesmos casos e valores.
 public class Teste_SimplesNacionalCalculoService
 {
-
     private readonly SimplesNacionalCalculoService service = new();
 
-
-    // ─── Fixtures das linhas de parametrização (espelham a carga oficial) ──────
-
-    // Linha do efeito do tpRBSN, com os valores da carga oficial da tabela
-    // (o vIS NÃO compõe a receita bruta em nenhuma vigência).
     static TipoReceitaBrutaSimples tipoReceita(int codigo)
     {
         TipoReceitaBrutaSimples tipo = new TipoReceitaBrutaSimples();
@@ -99,8 +93,6 @@ public class Teste_SimplesNacionalCalculoService
         return regime;
     }
 
-    // ─── Fábricas de insumo e asserções ────────────────────────────────────────
-
     private InsumoCalculoSimples insumo(RegimeApuracaoSimples regime, int tpRBSN,
             string baseCalculo, string vIs, string? pIbs, string? pCbs, int? tpEnteGov, string? fatorTransicao)
     {
@@ -137,8 +129,6 @@ public class Teste_SimplesNacionalCalculoService
         Assert.True(BigDecimal.Parse(esperado).CompareTo(atual!.Value) == 0, $"esperado {esperado}, obtido {atual}");
     }
 
-    // ─── Casos dourados 1 a 8: CRT=1 ───────────────────────────────────────────
-
     [Fact]
     void caso01_crt1_tpRBSN1()
     {
@@ -146,7 +136,6 @@ public class Teste_SimplesNacionalCalculoService
         assertValor("1000.00", trib.VRBSNitem);
         Assert.Equal(1, trib.TpRBSN);
         Assert.Equal("Receita bruta - interna", trib.TpRBSNDescricao);
-        // Fator de receita 1.0: vBC = vRBSNitem.
         assertValor("1000.00", trib.VBC);
         assertValor("12.50", trib.VIBSSN);
         assertValor("0.00", trib.VIBSPendSusp);
@@ -195,7 +184,6 @@ public class Teste_SimplesNacionalCalculoService
     {
         TributosSimplesDomain trib = calcular(insumoPadrao(regimeCrt1(), 5));
         assertValor("1000.00", trib.VRBSNitem);
-        // Fator de receita 0.5: vBC = metade do vRBSNitem.
         assertValor("500.00", trib.VBC);
         assertValor("6.25", trib.VIBSSN);
         assertValor("0.00", trib.VIBSPendSusp);
@@ -212,7 +200,6 @@ public class Teste_SimplesNacionalCalculoService
         assertValor("12.50", trib.VIBSPendSusp);
         assertValor("0.00", trib.VCBSSN);
         assertValor("27.50", trib.VCBSPendSusp);
-        // Pendente/suspenso fica fora do totalItem.
         assertValor("0.00", trib.TotalItem);
     }
 
@@ -223,7 +210,6 @@ public class Teste_SimplesNacionalCalculoService
         {
             TributosSimplesDomain trib = calcular(insumoPadrao(regimeCrt1(), tpRBSN));
             assertValor("1000.00", trib.VRBSNitem);
-            // Fator de receita 0: vBC zerado (mas presente — o item é CALCULADO).
             assertValor("0.00", trib.VBC);
             assertValor("0.00", trib.VIBSSN);
             assertValor("0.00", trib.VIBSPendSusp);
@@ -235,7 +221,6 @@ public class Teste_SimplesNacionalCalculoService
     [Fact]
     void caso08_crt1_tpRBSN0_receitaBrutaZerada()
     {
-        // tpRBSN=0 (não compõe receita): vRBSNitem = 0, mesmo com base e vIS informados.
         TributosSimplesDomain trib = calcular(
                 insumo(regimeCrt1(), 0, "1000.00", "50.00", "1.25", "2.75", null, null));
         assertValor("0.00", trib.VRBSNitem);
@@ -247,8 +232,6 @@ public class Teste_SimplesNacionalCalculoService
         assertValor("0.00", trib.VCBSSN);
         assertValor("0.00", trib.VCBSPendSusp);
     }
-
-    // ─── Casos dourados 9 e 10: CRT=2 (IBS suprimido) ──────────────────────────
 
     [Fact]
     void caso09_crt2_tpRBSN1_camposDeIbsSuprimidos()
@@ -262,7 +245,6 @@ public class Teste_SimplesNacionalCalculoService
         Assert.Null(trib.VIBSPendSusp);
         assertValor("27.50", trib.VCBSSN);
         assertValor("0.00", trib.VCBSPendSusp);
-        // totalItem sem IBS: apenas CBS + IS.
         assertValor("27.50", trib.TotalItem);
     }
 
@@ -276,8 +258,6 @@ public class Teste_SimplesNacionalCalculoService
         assertValor("0.00", trib.VCBSSN);
         assertValor("27.50", trib.VCBSPendSusp);
     }
-
-    // ─── Casos dourados 11 a 13: CRT=3 + tpRegimeIBSCBS=2 ──────────────────────
 
     [Fact]
     void caso11_crt3tpReg2_tpRBSN1_tudoPendenteSuspenso()
@@ -315,8 +295,6 @@ public class Teste_SimplesNacionalCalculoService
         assertValor("0.00", trib.VCBSPendSusp);
     }
 
-    // ─── Casos dourados 14 a 17: compra governamental (arts. 372/473) ──────────
-
     [Fact]
     void caso14_compraGovUniao_deslocaIbsParaCbs()
     {
@@ -335,7 +313,6 @@ public class Teste_SimplesNacionalCalculoService
     [Fact]
     void caso15_compraGovEstado_fator010()
     {
-        // Fator 0.10 (vigência de 2029 na tabela de transição).
         TributosSimplesDomain trib = calcular(
                 insumo(regimeCrt1(), 1, "1000.00", "0.00", "1.25", "2.75", 2, "0.10"));
         // pIBS' = 1.25 + 0.10 × 2.75 = 1.5250; pCBS' = 0.90 × 2.75 = 2.4750.
@@ -349,7 +326,6 @@ public class Teste_SimplesNacionalCalculoService
     [Fact]
     void caso16_compraGovDf_fator100_transicaoCompleta()
     {
-        // Fator 1.00 (vigência a partir de 2033).
         TributosSimplesDomain trib = calcular(
                 insumo(regimeCrt1(), 1, "1000.00", "0.00", "1.25", "2.75", 3, "1.00"));
         // f = 1.00: pIBS' = 1.25 + 2.75 = 4.00; pCBS' = 0.
@@ -363,7 +339,6 @@ public class Teste_SimplesNacionalCalculoService
     [Fact]
     void caso17_compraGovMunicipio_fatorZero_preTransicao()
     {
-        // Fator 0.00 (vigência de 2027 a 2028): as alíquotas não mudam.
         TributosSimplesDomain trib = calcular(
                 insumo(regimeCrt1(), 1, "1000.00", "0.00", "1.25", "2.75", 4, "0.00"));
         assertValor("1.25", trib.PIBSSN);
@@ -379,8 +354,6 @@ public class Teste_SimplesNacionalCalculoService
         assertValor("40.00", trib.VIBSSN!.Value + trib.VCBSSN!.Value);
     }
 
-    // ─── Código de atividade inválido e alíquotas dispensadas ──────────────────
-
     [Fact]
     void caso18_cAtivSNInvalido_naoCalculado_somenteReceitaBrutaETipo()
     {
@@ -393,13 +366,11 @@ public class Teste_SimplesNacionalCalculoService
         ResultadoCalculoSimples resultado = service.CalcularItem(semAtividade);
 
         Assert.Equal(EstadoItemSimplesEnum.NAO_CALCULADO, resultado.EstadoItem);
-        // O motivo resolvido por quem montou o insumo vai para o resultado.
         Assert.Same(motivo, resultado.MotivoEstado);
         TributosSimplesDomain trib = resultado.TribCalc;
         assertValor("1000.00", trib.VRBSNitem);
         Assert.Equal(1, trib.TpRBSN);
         Assert.Equal("Receita bruta - interna", trib.TpRBSNDescricao);
-        // NAO_CALCULADO: sem vBC — o cálculo não ocorreu.
         Assert.Null(trib.VBC);
         Assert.Null(trib.PIBSSN);
         Assert.Null(trib.VIBSSN);

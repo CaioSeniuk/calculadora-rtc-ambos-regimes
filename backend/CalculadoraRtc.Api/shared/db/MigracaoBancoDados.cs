@@ -5,13 +5,11 @@ namespace CalculadoraRtc.Api.Shared.Db;
 
 /// <summary>
 /// Gera o banco de referência com os scripts Flyway do regime regular, sem depender do Java.
-/// Exemplo: <c>MigracaoBancoDados.Gerar("flyway/sql", "calculadora/db/calculadora-pro.db")</c>.
 /// </summary>
 public static partial class MigracaoBancoDados
 {
     /// <summary>
     /// Aplica todos os scripts e só então substitui o destino; numa falha o banco anterior fica.
-    /// Exemplo: <c>Gerar(pastaSql, arquivoDb)</c>.
     /// </summary>
     public static void Gerar(string pastaSql, string destino)
     {
@@ -31,7 +29,6 @@ public static partial class MigracaoBancoDados
 
     /// <summary>
     /// Scripts na ordem do Flyway: beforeMigrate, versões em ordem numérica e afterMigrate.
-    /// Exemplo: V0002 vem antes de V0010.
     /// </summary>
     public static IReadOnlyList<string> ListarScripts(string pastaSql)
     {

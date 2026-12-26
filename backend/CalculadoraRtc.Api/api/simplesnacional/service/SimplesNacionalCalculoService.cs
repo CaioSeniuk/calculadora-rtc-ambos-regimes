@@ -8,7 +8,7 @@ namespace CalculadoraRtc.Api.SimplesNacional.Service;
 
 /// <summary>
 /// Cálculo do Simples Nacional (NT 2026.005, 5.3.2 a 5.3.4). Puro: sem banco. Aritmética exata,
-/// um arredondamento por valor publicado. Exemplo: <c>new SimplesNacionalCalculoService().CalcularItem(insumo)</c>.
+/// um arredondamento por valor publicado.
 /// </summary>
 public class SimplesNacionalCalculoService
 {

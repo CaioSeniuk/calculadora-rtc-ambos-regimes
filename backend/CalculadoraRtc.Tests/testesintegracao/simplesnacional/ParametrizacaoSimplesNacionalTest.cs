@@ -1,3 +1,7 @@
+using CalculadoraRtc.Api.Domain.Service.Exceptions;
+using CalculadoraRtc.Api.Domain.Service;
+using CalculadoraRtc.Api.Domain.Repository;
+using CalculadoraRtc.Api.Domain.Enumeration;
 using CalculadoraRtc.Api.Shared.Db;
 using CalculadoraRtc.Api.Shared.Util;
 using CalculadoraRtc.Api.SimplesNacional.Enumeration;
@@ -7,10 +11,12 @@ using CalculadoraRtc.Api.SimplesNacional.Service;
 
 namespace CalculadoraRtc.Tests.TestesIntegracao.SimplesNacional;
 
-// Porte de ParametrizacaoSimplesNacionalTest.java; os casos de cClassTrib e anexos entram com os repositórios deles.
+// Porte de ParametrizacaoSimplesNacionalTest.java; os do catálogo de atividades entram com o endpoint de atividades.
 public class ParametrizacaoSimplesNacionalTest(BancoGerado gerado) : IClassFixture<BancoGerado>
 {
     private static readonly DateOnly DataPadrao = new(2027, 3, 15);
+
+    private readonly ClassificacaoTributariaSimplesRepository _classificacoes = new(new BancoReferencia(gerado.Arquivo));
 
     private readonly ParametroCalculoSimplesService _parametros = Criar(new BancoReferencia(gerado.Arquivo));
 
@@ -161,4 +167,69 @@ public class ParametrizacaoSimplesNacionalTest(BancoGerado gerado) : IClassFixtu
 
     private RegimeApuracaoSimples? PorNfse(int opSimpNac, int regAp) =>
         _parametros.BuscarRegimeApuracao(VocabularioRegimeSimplesEnum.NFSE, null, null, opSimpNac, regAp, DataPadrao);
+
+    [Theory]
+    [InlineData("550023 620001 620002 620006 620007 800001 800002 810001 811001 811003 830001 221002 221004", true)]
+    [InlineData("820001 820002 820003 820004 820005 820006 820007 820008 820009 000001 410001 010001 222001 999999", false)]
+    public void ClassificacoesSemTratamentoImplementado_conformeACargaVigente(string codigos, bool semImplementacao) =>
+        Assert.All(codigos.Split(' '), codigo => Assert.Equal(
+            semImplementacao, _classificacoes.ContarTratamentosNaoImplementados(codigo, DataPadrao) > 0));
+
+    [Theory]
+    [InlineData("220001")]
+    [InlineData("220002")]
+    [InlineData("220003")]
+    public void ClassificacaoSemImplementacaoEncerradaEm2026_naoContaEm2027(string codigo)
+    {
+        Assert.True(_classificacoes.ContarTratamentosNaoImplementados(codigo, new DateOnly(2026, 1, 1)) > 0);
+        Assert.Equal(0, _classificacoes.ContarTratamentosNaoImplementados(codigo, DataPadrao));
+    }
+
+    [Fact]
+    public void ConsultasDeClassificacaoEAtividade_usadasPeloCalculo()
+    {
+        var classificacao = Assert.Single(_classificacoes.BuscarVigentes("000001", DataPadrao));
+        var atividades = new AtividadeSimplesCalculoRepository(new BancoReferencia(gerado.Arquivo));
+        var atividade = atividades.BuscarVigentesPorCAtivSN("09", DataPadrao)[0];
+
+        Assert.Equal("000001", classificacao.Codigo);
+        Assert.True(_classificacoes.ContarVinculosComTpDoc("000001", 55, DataPadrao) > 0);
+        Assert.Equal(("V", "III", true), (atividade.AnexoSemFatorR, atividade.AnexoComFatorR, atividade.IssNoSimples));
+        Assert.True(atividades.ContarVinculosComTpDoc(atividade.Id, 91, DataPadrao) > 0);
+        Assert.Equal(0, atividades.ContarVinculosComTpDoc(atividade.Id, 55, DataPadrao));
+    }
+
+    [Theory]
+    [InlineData("NFe")]
+    [InlineData("NFSe")]
+    public void NomenclaturaDaTributacaoIntegral_naoExigeCodigo(string sigla)
+    {
+        var banco = new BancoReferencia(gerado.Arquivo);
+        var service = new NomenclaturaService(
+            new ClassificacaoTributariaRepository(banco), new NcmAplicavelRepository(banco), new NbsAplicavelRepository(banco));
+
+        Assert.Equal(NomenclaturaResultEnum.SEM,
+            service.DeterminarNomenclatura(SiglasDFe.PorSiglaNormalizada(sigla), "000001", DataPadrao));
+        Assert.Throws<ClassificacaoTributariaNaoEncontradaException>(
+            () => service.DeterminarNomenclatura(SiglasDFeEnum.NFE, "999999", DataPadrao));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void VinculoDeAnexo_consultasRodamNoBancoReal(bool ncm)
+    {
+        var banco = new BancoReferencia(gerado.Arquivo);
+        var (nome, repositorio) = ncm
+            ? ("NCM", (IAplicavelRepository)new NcmAplicavelRepository(banco))
+            : ("NBS", new NbsAplicavelRepository(banco));
+        var (codigo, id, inicio) = banco.Consultar(
+            $"SELECT {nome}A_{nome}_CD, {nome}A_CLTR_ID, {nome}A_INICIO_VIGENCIA FROM {nome}_APLICAVEL LIMIT 1",
+            linha => (linha.GetString(0), linha.GetInt64(1), DateOnly.Parse(linha.GetString(2), System.Globalization.CultureInfo.InvariantCulture)))[0];
+
+        Assert.True(repositorio.Tem(id, inicio));
+        Assert.True(repositorio.TemAplicavel(codigo, id, inicio));
+        repositorio.TemExcecao(codigo, id, inicio);
+        repositorio.TemAplicavelSemExcecao(codigo, id, inicio);
+    }
 }

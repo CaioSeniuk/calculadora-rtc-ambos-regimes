@@ -8,7 +8,14 @@ public interface IClassificacaoVigenteSimples
     List<ClassificacaoTributariaSimples> BuscarVigentes(string codigo, DateOnly data);
 }
 
-public class ClassificacaoTributariaSimplesRepository(BancoReferencia banco) : IClassificacaoVigenteSimples
+public interface IClassificacaoItemSimples : IClassificacaoVigenteSimples
+{
+    long ContarVinculosComTpDoc(string codigo, int tpDoc, DateOnly data);
+
+    long ContarTratamentosNaoImplementados(string codigo, DateOnly data);
+}
+
+public class ClassificacaoTributariaSimplesRepository(BancoReferencia banco) : IClassificacaoItemSimples
 {
     private const string SituacaoDaCbs =
         "ct.CLTR_SITR_ID IN (SELECT tst.TRST_SITR_ID FROM TRIBUTO_SITUACAO_TRIBUTARIA tst WHERE tst.TRST_TBTO_ID = 2)";

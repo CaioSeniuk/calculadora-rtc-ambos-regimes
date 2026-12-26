@@ -4,7 +4,14 @@ using Microsoft.Data.Sqlite;
 
 namespace CalculadoraRtc.Api.SimplesNacional.Repository;
 
-public class AtividadeSimplesCalculoRepository(BancoReferencia banco)
+public interface IAtividadeCalculoSimples
+{
+    List<AtividadeSimplesNacional> BuscarVigentesPorCAtivSN(string cAtivSN, DateOnly data);
+
+    long ContarVinculosComTpDoc(long atividadeId, int tpDoc, DateOnly data);
+}
+
+public class AtividadeSimplesCalculoRepository(BancoReferencia banco) : IAtividadeCalculoSimples
 {
     public List<AtividadeSimplesNacional> BuscarVigentesPorCAtivSN(string cAtivSN, DateOnly data) => banco.Consultar(
         $"""

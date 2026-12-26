@@ -25,6 +25,7 @@ public static class InjecaoDependencias
         .AddParametrizacaoSimples()
         .AddNomenclatura()
         .AddValidacaoSimples()
+        .AddProcessadorSimples()
         .AddAtividadesSimples()
         .AddVersao();
 
@@ -55,6 +56,13 @@ public static class InjecaoDependencias
         .AddSingleton<INbsRepository>(p => p.GetRequiredService<NomenclaturaRepository>())
         .AddSingleton<ValidacaoNomenclaturaAdapter>()
         .AddSingleton<ValidacaoGlobalSimples>();
+
+    private static IServiceCollection AddProcessadorSimples(this IServiceCollection services) => services
+        .AddSingleton<IClassificacaoItemSimples>(p => p.GetRequiredService<ClassificacaoTributariaSimplesRepository>())
+        .AddSingleton<IAtividadeCalculoSimples>(p => p.GetRequiredService<AtividadeSimplesCalculoRepository>())
+        .AddSingleton<ResolucaoClassificacaoItemSimples>()
+        .AddSingleton<ResolucaoAtividadeItemSimples>()
+        .AddSingleton<ProcessadorItemSimples>();
 
     private static IServiceCollection AddAtividadesSimples(this IServiceCollection services) => services
         .AddSingleton<IAtividadeSimplesRepository, AtividadeSimplesRepository>()

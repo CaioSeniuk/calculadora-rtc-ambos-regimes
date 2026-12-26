@@ -26,32 +26,45 @@ public class ResolvedorAliquotasPorLinha(ItemSimplesUnificadoInput item, Paramet
         if (atividade is null)
             return SemPar(cAtivSN, MotivoResolucaoAliquota.ATIVIDADE_DESCONHECIDA);
         var avisos = new List<string>();
+        var escolha = Escolher(atividade, admissivel, avisos, collector);
+        Registrar(escolha, cAtivSN, avisos, collector);
+        var naoCalcular = ExigirPar(dados, escolha, collector);
+        return new(escolha.Par?.PIBSSN, escolha.Par?.PCBSSN, naoCalcular, Explicar(cAtivSN, escolha, avisos));
+    }
+
+    private EscolhaParAliquotas Escolher(AtividadeSimplesNacional atividade, bool admissivel, List<string> avisos,
+        ItemCollectorSimples collector)
+    {
         var fatos = new Dictionary<string, int>(operacao.FatosDaOperacao);
         if (admissivel)
             AvaliarIss(atividade, fatos, avisos, collector);
-        var escolha = EscolhaParAliquotasSimples.Escolher(
-            atividade, admissivel, Linha, new(fatos, operacao.Situacoes));
+        return EscolhaParAliquotasSimples.Escolher(atividade, admissivel, Linha, new(fatos, operacao.Situacoes));
+    }
+
+    private void Registrar(EscolhaParAliquotas escolha, string? cAtivSN, List<string> avisos,
+        ItemCollectorSimples collector)
+    {
         if (escolha.Motivo == MotivoResolucaoAliquota.FATOR_R_AUSENTE)
             collector.AddErroValidacaoNoPonteiro(CodigoValidacaoSimples.FATOR_R_AUSENTE,
                 Ponteiro(collector, "fatorR"),
                 $"O fatorR é exigido: a atividade {cAtivSN} é sujeita ao fator \"r\" (Anexo III ou V).");
         if (escolha.ParSemRedistribuicaoAusente)
             avisos.Add(EscolhaParAliquotasSimples.AvisoParSemRedistribuicaoAusente(escolha.Anexo!));
-        var naoCalcular = ExigirPar(dados, escolha, collector);
-        var (pIbs, pCbs) = (escolha.Par?.PIBSSN, escolha.Par?.PCBSSN);
-        return new(pIbs, pCbs, naoCalcular, new ResolucaoAliquotaItemDomain
+    }
+
+    private ResolucaoAliquotaItemDomain Explicar(
+        string? cAtivSN, EscolhaParAliquotas escolha, List<string> avisos) => new()
         {
             Numero = item.Numero,
             CAtivSN = cAtivSN,
             AnexoAplicado = escolha.Anexo,
             TipoAliquota = escolha.TipoAliquota,
             RegraAliquota = escolha.Regra,
-            PIBSSN = pIbs,
-            PCBSSN = pCbs,
+            PIBSSN = escolha.Par?.PIBSSN,
+            PCBSSN = escolha.Par?.PCBSSN,
             Motivo = escolha.Motivo,
             Avisos = avisos,
-        });
-    }
+        };
 
     public ResolucaoAliquotaItemDomain NaoAvaliado() =>
         SemPar(ResolucaoAtividadeItemSimples.Normalizar(item.CAtivSN, true),

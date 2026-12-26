@@ -37,31 +37,44 @@ public class ProcessadorItemSimples(
         if (item.Numero is null)
             collector.AddErroValidacao(CodigoValidacaoSimples.NUMERO_AUSENTE, "numero",
                 "O número do item é obrigatório.");
-        if (classificacoes.NaoImplementado(item.CClassTrib, contexto.Data, collector))
-            return new(ComErro(item, collector), resolvedor.NaoAvaliado());
+        return classificacoes.NaoImplementado(item.CClassTrib, contexto.Data, collector)
+            ? new(ComErro(item, collector), resolvedor.NaoAvaliado())
+            : Avaliar(item, resolvedor, contexto, collector);
+    }
 
+    private ItemProcessadoSimples Avaliar(EntradaItemSimples item, IResolvedorAliquotasItem resolvedor,
+        ContextoItemSimples contexto, ItemCollectorSimples collector)
+    {
         var (baseCalculo, valorIs, classificacao) = ValidarCampos(item, contexto, collector);
         var (motivo, aliquotas) = contexto.Regime.CalculaTributos
             ? ResolverAtividadeEAliquotas(item, resolvedor, classificacao, contexto, collector)
             : (null, new AliquotasItemSimples(null, null));
-        if (collector.HasErros)
-            return new(ComErro(item, collector), aliquotas.Resolucao);
+        var objeto = collector.HasErros
+            ? ComErro(item, collector)
+            : Calcular(item, new(baseCalculo, valorIs, classificacao), motivo, aliquotas, contexto, collector);
+        return new(objeto, aliquotas.Resolucao);
+    }
 
+    private sealed record ValoresItem(BigDecimal? Base, BigDecimal? ValorIs, ClassificacaoItemSimples Classificacao);
+
+    private ObjetoSimplesDomain Calcular(EntradaItemSimples item, ValoresItem valores, MotivoEstadoSimplesDomain? motivo,
+        AliquotasItemSimples aliquotas, ContextoItemSimples contexto, ItemCollectorSimples collector)
+    {
         try
         {
             var resultado = calculoService.CalcularItem(new InsumoCalculoSimples(contexto.Regime,
-                classificacao.TipoReceita!, motivo, baseCalculo!.Value, valorIs, aliquotas.PIBSSN, aliquotas.PCBSSN,
-                contexto.TpEnteGov, contexto.FatorTransicaoCompraGov, contexto.CasasAliquotaCalculo));
-            return new(new(item.Numero, resultado.EstadoItem, resultado.MotivoEstado, resultado.TribCalc, null),
-                aliquotas.Resolucao);
+                valores.Classificacao.TipoReceita!, motivo, valores.Base!.Value, valores.ValorIs, aliquotas.PIBSSN,
+                aliquotas.PCBSSN, contexto.TpEnteGov, contexto.FatorTransicaoCompraGov, contexto.CasasAliquotaCalculo));
+            return new(item.Numero, resultado.EstadoItem, resultado.MotivoEstado, resultado.TribCalc, null);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Erro ao processar o item de índice {Indice}", index);
+            logger.LogError(ex, "Erro ao processar o item de índice {Indice}", collector.Index);
             collector.AddFalhaTecnica(ex);
-            return new(ComErro(item, collector), aliquotas.Resolucao);
+            return ComErro(item, collector);
         }
     }
+
     private (BigDecimal? Base, BigDecimal? ValorIs, ClassificacaoItemSimples Classificacao) ValidarCampos(
         EntradaItemSimples item, ContextoItemSimples contexto, ItemCollectorSimples collector)
     {

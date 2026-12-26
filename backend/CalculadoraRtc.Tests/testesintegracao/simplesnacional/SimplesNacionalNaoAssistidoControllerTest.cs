@@ -228,6 +228,9 @@ public partial class SimplesNacionalNaoAssistidoControllerTest(ApiComBanco api) 
         var esquemas = documento.GetProperty("components").GetProperty("schemas").EnumerateObject()
             .Select(esquema => esquema.Name).ToList();
         Assert.Contains("AliquotasEfetivasInput", esquemas);
+        var item = documento.GetProperty("components").GetProperty("schemas")
+            .GetProperty("ItemSimplesUnificadoInput").GetProperty("properties");
+        Assert.False(item.TryGetProperty("NCM", out _) || item.TryGetProperty("NBS", out _));
         Assert.Contains(esquemas, nome => nome.Contains("ResolucaoAliquotasNaoAssistido"));
     }
 

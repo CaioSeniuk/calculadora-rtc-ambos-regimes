@@ -15,11 +15,9 @@ public static class OpenApiConfig
                 PrefixarServidores(documento);
                 return Task.CompletedTask;
             })
-            // O gerador do .NET não leva o [Obsolete] ao documento.
             .AddOperationTransformer((operacao, contexto, _) =>
             {
-                if (contexto.Description.ActionDescriptor.EndpointMetadata.OfType<ObsoleteAttribute>().Any())
-                    operacao.Deprecated = true;
+                MarcarObsoleta(operacao, contexto);
                 return Task.CompletedTask;
             })
             .AddSchemaTransformer((schema, contexto, _) =>
@@ -27,6 +25,13 @@ public static class OpenApiConfig
                 Ajustar(schema, contexto.JsonTypeInfo.Type);
                 return Task.CompletedTask;
             }));
+
+    // O gerador do .NET não leva o [Obsolete] ao documento.
+    private static void MarcarObsoleta(OpenApiOperation operacao, OpenApiOperationTransformerContext contexto)
+    {
+        if (contexto.Description.ActionDescriptor.EndpointMetadata.OfType<ObsoleteAttribute>().Any())
+            operacao.Deprecated = true;
+    }
 
     // O ApiExplorer ignora o MapGroup("/api") dos controllers: sem isto o cliente gerado leva 404.
     private static void PrefixarServidores(OpenApiDocument documento)
@@ -45,7 +50,7 @@ public static class OpenApiConfig
             schema.Properties = null;
         }
         // os aliases de escrita são aceitos, mas o Java documenta só nbs e ncm
-        if (efetivo == typeof(ItemSimplesInput))
+        if (efetivo == typeof(ItemSimplesInput) || efetivo == typeof(ItemSimplesUnificadoInput))
         {
             schema.Properties?.Remove("NBS");
             schema.Properties?.Remove("NCM");

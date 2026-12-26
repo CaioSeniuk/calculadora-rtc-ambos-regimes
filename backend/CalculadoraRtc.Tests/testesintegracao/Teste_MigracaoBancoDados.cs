@@ -36,7 +36,9 @@ public sealed class BancoGerado : IDisposable
     public void Dispose()
     {
         Conexao.Dispose();
-        _pasta.Delete(recursive: true);
+        // O WebApplicationFactory descarta duas vezes quem o estende, e a segunda não pode falhar.
+        if (Directory.Exists(_pasta.FullName))
+            _pasta.Delete(recursive: true);
     }
 }
 

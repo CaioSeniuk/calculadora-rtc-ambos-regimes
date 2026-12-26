@@ -1,3 +1,4 @@
+using CalculadoraRtc.Api.Config;
 using CalculadoraRtc.Api.Shared.Db;
 
 // O dotnet run executa na pasta do projeto; o destino é o mesmo caminho relativo do Java.
@@ -10,8 +11,14 @@ if (args is ["gerar-banco"])
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
+builder.Services.AddApiHttp().AddServicosCalculo();
 
 var app = builder.Build();
+
+// Sem o banco a API não sobe, em vez de falhar na primeira requisição.
+app.Services.GetRequiredService<BancoReferencia>();
+
+app.UseExceptionHandler(_ => { });
 
 if (app.Environment.IsDevelopment())
 {
@@ -19,5 +26,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// context-path do Java.
+app.MapGroup("/api").MapControllers();
 
 app.Run();

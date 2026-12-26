@@ -29,3 +29,7 @@ jobs:
       - run: dotnet format --verify-no-changes --no-restore
       - run: dotnet build --no-restore -c Release -warnaserror
       - run: dotnet test --no-build -c Release
+      # A API publicada não sobe sem o banco.
+      - run: |
+          dotnet publish CalculadoraRtc.Api --no-build -c Release -o "$RUNNER_TEMP/api"
+          test -s "$RUNNER_TEMP/api/calculadora/db/calculadora-pro.db"

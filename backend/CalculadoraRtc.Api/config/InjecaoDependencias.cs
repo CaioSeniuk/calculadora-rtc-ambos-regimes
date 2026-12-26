@@ -1,0 +1,52 @@
+using CalculadoraRtc.Api.Domain.Repository;
+using CalculadoraRtc.Api.Domain.Service;
+using CalculadoraRtc.Api.Shared.Db;
+using CalculadoraRtc.Api.SimplesNacional.Repository;
+using CalculadoraRtc.Api.SimplesNacional.Service;
+
+namespace CalculadoraRtc.Api.Config;
+
+public static class InjecaoDependencias
+{
+    public const string ChaveArquivoBanco = "BancoReferencia:Arquivo";
+
+    /// <summary>
+    /// Registra banco, repositórios e serviços do cálculo (todos sem estado).
+    /// Exemplo: <c>builder.Services.AddServicosCalculo()</c>.
+    /// </summary>
+    public static IServiceCollection AddServicosCalculo(this IServiceCollection services) => services
+        .AddSingleton(AbrirBanco)
+        .AddParametrizacaoSimples()
+        .AddNomenclatura();
+
+    private static BancoReferencia AbrirBanco(IServiceProvider provider)
+    {
+        var arquivo = provider.GetRequiredService<IConfiguration>()[ChaveArquivoBanco];
+        if (!File.Exists(arquivo))
+            throw new InvalidOperationException(
+                $"Banco de referência não encontrado em '{arquivo}' ({ChaveArquivoBanco}); " +
+                "gere-o com: dotnet run --project CalculadoraRtc.Api -- gerar-banco");
+        return new BancoReferencia(arquivo);
+    }
+
+    private static IServiceCollection AddParametrizacaoSimples(this IServiceCollection services) => services
+        .AddSingleton<TipoDfeCalculoSimplesRepository>()
+        .AddSingleton<TipoReceitaBrutaSimplesRepository>()
+        .AddSingleton<EnquadramentoRegimeSimplesRepository>()
+        .AddSingleton<TransicaoAliquotaCompraGovSimplesRepository>()
+        .AddSingleton<SituacaoIssParAliquotaSimplesRepository>()
+        .AddSingleton<ClassificacaoTributariaSimplesRepository>()
+        .AddSingleton<AtividadeSimplesCalculoRepository>()
+        .AddSingleton<ParametroCalculoSimplesService>()
+        .AddSingleton<SimplesNacionalCalculoService>();
+
+    private static IServiceCollection AddNomenclatura(this IServiceCollection services) => services
+        .AddSingleton<IClassificacaoNomenclaturaRepository, ClassificacaoTributariaRepository>()
+        .AddSingleton<NcmAplicavelRepository>()
+        .AddSingleton<NbsAplicavelRepository>()
+        .AddSingleton<INomenclaturaService, NomenclaturaService>()
+        // Os dois recebem IAplicavelRepository: o registro automático trocaria NCM por NBS.
+        .AddSingleton(p => new NcmAplicavelService(p.GetRequiredService<NcmAplicavelRepository>()))
+        .AddSingleton(p => new NbsAplicavelService(p.GetRequiredService<NbsAplicavelRepository>()))
+        .AddSingleton<ValidacaoNomenclaturaService>();
+}

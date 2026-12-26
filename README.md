@@ -59,14 +59,14 @@ Pré-requisito: [SDK do .NET 10](https://dotnet.microsoft.com/download).
 ```bash
 git clone https://github.com/caioseniuk/calculadora-rtc-ambos-regimes.git
 cd calculadora-rtc-ambos-regimes/backend
+dotnet run --project CalculadoraRtc.Api -- gerar-banco
 dotnet run --project CalculadoraRtc.Api
 ```
 
-Para gerar o banco de referência, ainda em `backend/`:
+A API só sobe depois de o banco de referência ser gerado (`gerar-banco`).
 
-```bash
-dotnet run --project CalculadoraRtc.Api -- gerar-banco
-```
+O `dotnet publish CalculadoraRtc.Api -c Release -o <pasta>` já gera o banco e o leva junto. Como o caminho
+do banco é relativo, inicie a API de dentro da pasta publicada: `dotnet CalculadoraRtc.Api.dll`.
 
 Para rodar os testes, na pasta `backend/`:
 

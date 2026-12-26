@@ -9,12 +9,17 @@ namespace CalculadoraRtc.Api.SimplesNacional.Service;
 /// Parametrização vigente do cálculo; com várias linhas vigentes vale a de início mais recente.
 /// Exemplo: <c>parametros.BuscarRegimeApuracao(RegimeCalculoSimplesEnum.CRT_1, data)</c>.
 /// </summary>
+public interface IParametroReceitaBruta
+{
+    TipoReceitaBrutaSimples? BuscarTipoReceitaBruta(int codigo, DateOnly data);
+}
+
 public class ParametroCalculoSimplesService(
     TipoDfeCalculoSimplesRepository tipoDfeCalculoRepository,
     TipoReceitaBrutaSimplesRepository tipoReceitaBrutaRepository,
     EnquadramentoRegimeSimplesRepository enquadramentoRepository,
     TransicaoAliquotaCompraGovSimplesRepository transicaoCompraGovRepository,
-    SituacaoIssParAliquotaSimplesRepository situacaoIssRepository)
+    SituacaoIssParAliquotaSimplesRepository situacaoIssRepository) : IParametroReceitaBruta
 {
     public bool TpDocSuportado(int tpDoc, DateOnly data) =>
         tipoDfeCalculoRepository.ContarVinculosVigentes(tpDoc, data) > 0;

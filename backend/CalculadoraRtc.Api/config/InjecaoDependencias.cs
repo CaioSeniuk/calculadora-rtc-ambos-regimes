@@ -1,3 +1,5 @@
+using CalculadoraRtc.Api.AtividadeSimples.Repository;
+using CalculadoraRtc.Api.AtividadeSimples.Service;
 using CalculadoraRtc.Api.Domain.Repository;
 using CalculadoraRtc.Api.Domain.Service;
 using CalculadoraRtc.Api.Shared.Db;
@@ -17,7 +19,8 @@ public static class InjecaoDependencias
     public static IServiceCollection AddServicosCalculo(this IServiceCollection services) => services
         .AddSingleton(AbrirBanco)
         .AddParametrizacaoSimples()
-        .AddNomenclatura();
+        .AddNomenclatura()
+        .AddAtividadesSimples();
 
     private static BancoReferencia AbrirBanco(IServiceProvider provider)
     {
@@ -39,6 +42,12 @@ public static class InjecaoDependencias
         .AddSingleton<AtividadeSimplesCalculoRepository>()
         .AddSingleton<ParametroCalculoSimplesService>()
         .AddSingleton<SimplesNacionalCalculoService>();
+
+    private static IServiceCollection AddAtividadesSimples(this IServiceCollection services) => services
+        .AddSingleton<IAtividadeSimplesRepository, AtividadeSimplesRepository>()
+        .AddSingleton<IClassificacaoVigenteSimples>(p => p.GetRequiredService<ClassificacaoTributariaSimplesRepository>())
+        .AddSingleton<IParametroReceitaBruta>(p => p.GetRequiredService<ParametroCalculoSimplesService>())
+        .AddSingleton<AtividadeSimplesService>();
 
     private static IServiceCollection AddNomenclatura(this IServiceCollection services) => services
         .AddSingleton<IClassificacaoNomenclaturaRepository, ClassificacaoTributariaRepository>()

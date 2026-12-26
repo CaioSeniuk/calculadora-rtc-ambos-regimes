@@ -1,3 +1,4 @@
+using CalculadoraRtc.Api.Shared.ExceptionHandler.Dto;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,9 +11,16 @@ public class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : IExcepti
 
     public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken cancellationToken)
     {
-        var problema = exception is ErrosCalculoException erros
-            ? ErrosDeCalculo(context, erros)
-            : ErroDeSistema(context, exception);
+        var problema = exception switch
+        {
+            ErrosCalculoException erros => ErrosDeCalculo(context, erros),
+            ResponseStatusException status => RequisicaoRecusada(context, status),
+            ParametroAusenteException ausente => ErroDeParametro(context, ausente.Nome, ausente.Message,
+                "Parâmetro obrigatório ausente", "parametro-obrigatorio-ausente"),
+            ParametroInvalidoException invalido => ErroDeParametro(context, invalido.Nome, invalido.Message,
+                "Tipo de argumento inválido", "tipo-argumento-invalido"),
+            _ => ErroDeSistema(context, exception),
+        };
         context.Response.StatusCode = problema.Status!.Value;
         await context.Response.WriteAsJsonAsync(problema, options: null, TipoDeConteudo, cancellationToken);
         return true;
@@ -40,6 +48,23 @@ public class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : IExcepti
             "Erros no processamento do cálculo do Simples Nacional",
             $"O cálculo contém {excecao.Erros.Count} erro(s).", "about:blank");
         problema.Extensions["errors"] = excecao.Erros;
+        return problema;
+    }
+
+    private static ProblemDetails RequisicaoRecusada(HttpContext context, ResponseStatusException excecao) => new()
+    {
+        Type = "about:blank",
+        Title = "Bad Request",
+        Status = StatusCodes.Status400BadRequest,
+        Detail = excecao.Message,
+        Instance = context.Request.PathBase.Add(context.Request.Path).Value,
+    };
+
+    private static ProblemDetails ErroDeParametro(
+        HttpContext context, string nome, string detalhe, string titulo, string caminho)
+    {
+        var problema = Problema(context, StatusCodes.Status400BadRequest, titulo, detalhe, Tipo(context, caminho));
+        problema.Extensions["errors"] = new[] { new ErroDetalhe(null, titulo, null, $"#/{nome}", detalhe.Trim()) };
         return problema;
     }
 

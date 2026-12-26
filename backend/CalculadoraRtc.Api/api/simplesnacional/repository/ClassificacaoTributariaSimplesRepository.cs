@@ -3,7 +3,12 @@ using CalculadoraRtc.Api.SimplesNacional.Entity;
 
 namespace CalculadoraRtc.Api.SimplesNacional.Repository;
 
-public class ClassificacaoTributariaSimplesRepository(BancoReferencia banco)
+public interface IClassificacaoVigenteSimples
+{
+    List<ClassificacaoTributariaSimples> BuscarVigentes(string codigo, DateOnly data);
+}
+
+public class ClassificacaoTributariaSimplesRepository(BancoReferencia banco) : IClassificacaoVigenteSimples
 {
     private const string SituacaoDaCbs =
         "ct.CLTR_SITR_ID IN (SELECT tst.TRST_SITR_ID FROM TRIBUTO_SITUACAO_TRIBUTARIA tst WHERE tst.TRST_TBTO_ID = 2)";

@@ -8,6 +8,7 @@ using CalculadoraRtc.Api.SimplesNacional.Model.Input;
 using CalculadoraRtc.Api.SimplesNacional.Model.Output;
 using CalculadoraRtc.Api.SimplesNacional.Service;
 using CalculadoraRtc.Tests.TestesUnitarios.Nomenclatura;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace CalculadoraRtc.Tests.TestesUnitarios.SimplesNacional;
@@ -40,7 +41,8 @@ public class Teste_ProcessadorItemSimples
 
     private static ObjetoSimplesDomain Processar(ItemSimplesInput item, ContextoItemSimples? contexto = null,
         FakeClassificacaoItem? classificacao = null, FakeAtividadeCalculo? atividade = null,
-        FakeParametroReceita? receita = null, SimplesNacionalCalculoService? calculo = null)
+        FakeParametroReceita? receita = null, SimplesNacionalCalculoService? calculo = null,
+        ILogger<ProcessadorItemSimples>? logger = null)
     {
         var ncms = new FakeNcmNbsRepository(true);
         var nomenclatura = new ValidacaoNomenclaturaAdapter(ncms, ncms,
@@ -53,7 +55,7 @@ public class Teste_ProcessadorItemSimples
             new ResolucaoClassificacaoItemSimples(
                 classificacao ?? new FakeClassificacaoItem(), receita ?? new FakeParametroReceita()),
             new ResolucaoAtividadeItemSimples(atividade ?? new FakeAtividadeCalculo()),
-            nomenclatura, NullLogger<ProcessadorItemSimples>.Instance);
+            nomenclatura, logger ?? NullLogger<ProcessadorItemSimples>.Instance);
         return processador.Processar(item, 2, contexto ?? Contexto(), "");
     }
 
@@ -169,9 +171,27 @@ public class Teste_ProcessadorItemSimples
     public void FalhaNoCalculo_viraFalhaTecnicaDoItem()
     {
         // Compra governamental de ente estadual sem fator: o cálculo recusa o insumo.
-        var objeto = Processar(Item, Contexto() with { TpEnteGov = 2 });
+        var logger = new FakeLoggerProcessador();
+
+        var objeto = Processar(Item, Contexto() with { TpEnteGov = 2 }, logger: logger);
 
         Assert.Equal((7, EstadoItemSimplesEnum.FALHA_TECNICA), (objeto.NObj, objeto.EstadoItem));
         Assert.Equal(["#/itens/2"], Ponteiros(objeto));
+        // Error, não Debug: a resposta é 200 e o log é o único sinal da falha para a operação.
+        var (nivel, excecao) = Assert.Single(logger.Registros);
+        Assert.Equal(LogLevel.Error, nivel);
+        Assert.NotNull(excecao);
+    }
+
+    private sealed class FakeLoggerProcessador : ILogger<ProcessadorItemSimples>
+    {
+        public List<(LogLevel Nivel, Exception? Excecao)> Registros { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter) => Registros.Add((logLevel, exception));
     }
 }

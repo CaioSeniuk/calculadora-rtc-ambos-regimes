@@ -48,7 +48,7 @@ public class ProcessadorItemSimples(
         }
         catch (Exception ex)
         {
-            logger.LogDebug(ex, "Erro ao processar o item de índice {Indice}", index);
+            logger.LogError(ex, "Erro ao processar o item de índice {Indice}", index);
             collector.AddFalhaTecnica(ex);
             return ComErro(item, collector);
         }

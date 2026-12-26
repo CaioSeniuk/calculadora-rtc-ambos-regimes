@@ -1,4 +1,5 @@
 using CalculadoraRtc.Api.Shared.Util;
+using CalculadoraRtc.Api.SimplesNacional.Enumeration;
 
 namespace CalculadoraRtc.Api.SimplesNacional.Entity;
 
@@ -21,6 +22,8 @@ public class TipoReceitaBrutaSimples
     public bool ExigeAliquota { get; set; }
 
     public bool VedadoNaoTributavel { get; set; }
+
+    public VocabularioRegimeSimplesEnum? VocabularioRegime { get; set; }
 
     public DateOnly InicioVigencia { get; set; }
 

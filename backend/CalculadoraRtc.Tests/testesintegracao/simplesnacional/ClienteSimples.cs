@@ -9,8 +9,12 @@ internal sealed class ClienteSimples(HttpClient cliente)
 {
     private const string Endpoint = "/api/calculadora/observabilidade/simples-nacional";
 
-    public async Task<RespostaJson> Calcular(string json) => await Ler(
-        await cliente.PostAsync(Endpoint, new StringContent(json, Encoding.UTF8, "application/json")));
+    public Task<RespostaJson> Calcular(string json) => Enviar(Endpoint, json);
+
+    public Task<RespostaJson> CalcularNaoAssistido(string json) => Enviar(Endpoint + "/nao-assistido", json);
+
+    private async Task<RespostaJson> Enviar(string rota, string json) => await Ler(
+        await cliente.PostAsync(rota, new StringContent(json, Encoding.UTF8, "application/json")));
 
     public async Task<RespostaJson> Obter(string caminho) => await Ler(await cliente.GetAsync(Endpoint + caminho));
 

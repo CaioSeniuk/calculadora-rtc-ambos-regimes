@@ -43,7 +43,7 @@ public class ResolucaoClassificacaoItemSimples(
         var classificacao = BuscarAdmissivel(codigo, contexto, collector);
         if (classificacao is null)
             return new(null, null);
-        return new(classificacao, BuscarTipoReceita(classificacao.TpRBSN, contexto.Data, collector));
+        return new(classificacao, BuscarTipoReceita(classificacao.TpRBSN, contexto, collector));
     }
 
     private ClassificacaoTributariaSimples? BuscarAdmissivel(
@@ -62,9 +62,13 @@ public class ResolucaoClassificacaoItemSimples(
         return null;
     }
 
-    private TipoReceitaBrutaSimples? BuscarTipoReceita(int tpRBSN, DateOnly data, ItemCollectorSimples collector)
+    private TipoReceitaBrutaSimples? BuscarTipoReceita(
+        int tpRBSN, ContextoItemSimples contexto, ItemCollectorSimples collector)
     {
-        var tipoReceita = parametros.BuscarTipoReceitaBruta(tpRBSN, data);
+        var data = contexto.Data;
+        var tipoReceita = contexto.VocabularioTipoReceita is { } vocabulario
+            ? parametros.BuscarTipoReceitaBruta(tpRBSN, vocabulario, data)
+            : parametros.BuscarTipoReceitaBruta(tpRBSN, data);
         if (tipoReceita is null)
             collector.AddErroValidacao(CodigoValidacaoSimples.PARAMETRIZACAO_INDISPONIVEL, Campo,
                 "Não há parametrização de efeito vigente para o tipo de receita bruta " +

@@ -64,6 +64,9 @@ internal sealed class FakeAtividadesPorCodigo : IAtividadeCalculoSimples
 
 internal sealed class FakeParametrosOperacao : IParametroOperacaoSimples, IParametroReceitaBruta
 {
+    public TipoReceitaBrutaSimples? BuscarTipoReceitaBruta(
+        int codigo, VocabularioRegimeSimplesEnum vocabulario, DateOnly data) => BuscarTipoReceitaBruta(codigo, data);
+
     public bool SemRegime { get; set; }
     public bool SemTipoReceita { get; set; }
     public List<(long TipoDfeId, DateOnly Data)> SiglasConsultadas { get; } = [];

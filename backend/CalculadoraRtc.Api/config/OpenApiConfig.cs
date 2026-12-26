@@ -15,6 +15,13 @@ public static class OpenApiConfig
                 PrefixarServidores(documento);
                 return Task.CompletedTask;
             })
+            // O gerador do .NET não leva o [Obsolete] ao documento.
+            .AddOperationTransformer((operacao, contexto, _) =>
+            {
+                if (contexto.Description.ActionDescriptor.EndpointMetadata.OfType<ObsoleteAttribute>().Any())
+                    operacao.Deprecated = true;
+                return Task.CompletedTask;
+            })
             .AddSchemaTransformer((schema, contexto, _) =>
             {
                 Ajustar(schema, contexto.JsonTypeInfo.Type);

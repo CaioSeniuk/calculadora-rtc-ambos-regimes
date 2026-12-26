@@ -1,9 +1,10 @@
 using System.Net;
 using System.Text.Json;
+using static CalculadoraRtc.Tests.TestesIntegracao.SimplesNacional.OperacaoNaoAssistida;
 
 namespace CalculadoraRtc.Tests.TestesIntegracao.SimplesNacional;
 
-// Porte dos casos clássicos de MotivoEstadoSimplesControllerTest.java; os do não assistido são da etapa 6.
+// Porte de MotivoEstadoSimplesControllerTest.java.
 public class MotivoEstadoSimplesControllerTest(ApiComBanco api) : IClassFixture<ApiComBanco>
 {
     private const string DescricaoAusente = "O código de atividade do Simples Nacional (cAtivSN) não foi "
@@ -66,10 +67,71 @@ public class MotivoEstadoSimplesControllerTest(ApiComBanco api) : IClassFixture<
     [InlineData("96")]
     public async Task TpDocSemTratamentoNaCalculadora_vsn015(string tpDoc)
     {
+        var naoAssistido = await _cliente.Enviar(
+            Crt(tpDoc, "1", null, Linha(), ItemCrt(1, "01", "000001", "1000.00")), HttpStatusCode.UnprocessableEntity);
+
+        Assert.Equal(("VSN-015", "#/tpDoc"),
+            (naoAssistido.Erro().Texto("code"), naoAssistido.Erro().Texto("pointer")));
+        Assert.Equal($"Tipo de documento fiscal (tpDoc) de código {tpDoc} ainda não possui "
+            + "tratamento implementado no cálculo do Simples Nacional.", naoAssistido.Erro().Texto("detail"));
         (await _cliente.Calcular(Operacao(tpDoc, Item(1, "01"))))
             .Status(HttpStatusCode.UnprocessableEntity)
             .Valor("errors[0].code", "VSN-015")
             .Valor("errors[0].detail", $"Tipo de documento fiscal (tpDoc) de código {tpDoc} ainda não possui "
                 + "tratamento implementado no cálculo do Simples Nacional.");
+    }
+
+    private const string DescricaoSomenteReceita = "O optante apura o IBS e a CBS pelo regime regular, "
+        + "fora do Simples Nacional; o item leva ao Simples apenas a receita bruta.";
+
+    private async Task<RespostaNaoAssistida> NaoAssistido(string? tpRegime, params string?[] atividades) =>
+        await _cliente.Enviar(Crt("55", "1", tpRegime, tpRegime is null ? Linha() : null,
+            [.. atividades.Select((cAtivSN, i) => ItemCrt(i + 1, cAtivSN, "000001", "1000.00"))]));
+
+    private static void CalculadoSemMotivo(JsonElement objeto)
+    {
+        Assert.Equal("CALCULADO", objeto.GetProperty("estadoItem").GetString());
+        Assert.False(objeto.TryGetProperty("motivoEstado", out _));
+    }
+
+    [Fact]
+    public async Task NaoAssistido_cAtivSNAusente()
+    {
+        var resposta = await NaoAssistido(null, "01", null);
+
+        CalculadoSemMotivo(resposta.Objeto(0));
+        NaoCalculado(resposta.Objeto(1), "CATIVSN_AUSENTE", DescricaoAusente);
+    }
+
+    [Fact]
+    public async Task NaoAssistido_cAtivSNDesconhecido() => NaoCalculado(
+        (await NaoAssistido(null, "99")).Objeto(), "CATIVSN_DESCONHECIDO", DescricaoDesconhecido);
+
+    [Fact]
+    public async Task NaoAssistido_atividadeAdmitidaSoEmOutroDocumento() => NaoCalculado(
+        (await NaoAssistido(null, "07")).Objeto(), "CATIVSN_INADMISSIVEL_NO_DOCUMENTO", DescricaoInadmissivel);
+
+    [Fact]
+    public async Task NaoAssistido_regimeSomenteReceita_temPrecedenciaSobreOCAtivSN()
+    {
+        var resposta = await NaoAssistido("1", "01", null, "99");
+
+        Assert.Equal("SOMENTE_RECEITA", resposta.Raiz.GetProperty("oper").Texto("regimeApuracao"));
+        for (var i = 0; i < 3; i++)
+            NaoCalculado(resposta.Objeto(i), "REGIME_SOMENTE_RECEITA", DescricaoSomenteReceita);
+    }
+
+    [Theory]
+    [InlineData("55")]
+    [InlineData("65")]
+    [InlineData("91")]
+    public async Task TpDocComTratamentoNaCalculadora_aceito(string tpDoc)
+    {
+        var operacao = tpDoc == "91"
+            ? Nfse("3", "1", "1", Linha(), Mapa(("numero", 1), ("cAtivSN", "07"), ("cClassTrib", "000001"),
+                ("baseCalculo", "1000.00"), ("tribISSQN", "1"), ("tpRetISSQN", "1")))
+            : Crt(tpDoc, "1", null, Linha(), ItemCrt(1, "01", "000001", "1000.00"));
+
+        CalculadoSemMotivo((await _cliente.Enviar(operacao)).Objeto());
     }
 }

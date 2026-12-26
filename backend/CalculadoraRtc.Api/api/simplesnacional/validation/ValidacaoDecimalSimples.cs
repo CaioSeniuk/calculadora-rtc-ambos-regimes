@@ -58,18 +58,32 @@ public static partial class ValidacaoDecimalSimples
                 $"informado, recebido: '{valor}'.");
     }
 
-    // O formato é conferido antes do Parse: um expoente como 1E+100000000 esgotaria a memória no cálculo.
+    /// <summary>
+    /// Alíquota já preenchida, sem coletor: o valor ou a mensagem de erro.
+    /// Exemplo: <c>LerAliquota("-1")</c> devolve a mensagem de valor negativo.
+    /// </summary>
+    public static (BigDecimal? Valor, string? Erro) LerAliquota(string valor) =>
+        Ler(valor, FormatoAliquota(), DescricaoFormatoAliquota);
+
     private static BigDecimal? Converter(string valor, Regex formato, string descricaoFormato,
         CampoDecimalSimples campo, ItemCollectorSimples collector)
     {
+        var (lido, erro) = Ler(valor, formato, descricaoFormato);
+        if (erro is not null)
+            collector.AddErroValidacao(campo.CodigoInvalido, campo.Nome, erro);
+        return lido;
+    }
+
+    // O formato é conferido antes do Parse: um expoente como 1E+100000000 esgotaria a memória no cálculo.
+    private static (BigDecimal?, string?) Ler(string valor, Regex formato, string descricaoFormato)
+    {
         var texto = TextoEntradaSimples.Aparar(valor);
         if (formato.IsMatch(texto))
-            return BigDecimal.Parse(texto);
+            return (BigDecimal.Parse(texto), null);
         var negativo = texto.StartsWith('-') && formato.IsMatch(texto[1..]);
-        collector.AddErroValidacao(campo.CodigoInvalido, campo.Nome, negativo
+        return (null, negativo
             ? $"O valor não pode ser negativo, recebido: '{valor}'."
             : $"O valor não é um número decimal válido, recebido: '{valor}'. Informe {descricaoFormato}.");
-        return null;
     }
 
     // Os limites são os de ArredondamentoUtils; [0-9] e \z porque \d e $ do .NET aceitam mais que o Java.

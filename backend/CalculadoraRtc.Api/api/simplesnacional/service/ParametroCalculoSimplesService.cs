@@ -12,6 +12,9 @@ namespace CalculadoraRtc.Api.SimplesNacional.Service;
 public interface IParametroReceitaBruta
 {
     TipoReceitaBrutaSimples? BuscarTipoReceitaBruta(int codigo, DateOnly data);
+
+    TipoReceitaBrutaSimples? BuscarTipoReceitaBruta(
+        int codigo, VocabularioRegimeSimplesEnum vocabulario, DateOnly data);
 }
 
 /// <summary>Parametrização consultada para a operação inteira, antes dos itens.</summary>
@@ -32,12 +35,21 @@ public interface IParametroOperacaoSimples
     bool PermiteNcmZeroVigentePorId(long tipoDfeId, DateOnly data);
 }
 
+/// <summary>O que o cálculo não assistido consulta além do clássico.</summary>
+public interface IParametroCalculoUnificado : IParametroOperacaoSimples
+{
+    RegimeApuracaoSimples? BuscarRegimeApuracao(VocabularioRegimeSimplesEnum vocabulario, int? crt,
+        int? tpRegimeIBSCBS, int? opSimpNac, int? regApIBSCBSSN, DateOnly data);
+
+    List<SituacaoIssParAliquotaSimples> BuscarSituacoesIssParAliquota(DateOnly data);
+}
+
 public class ParametroCalculoSimplesService(
     TipoDfeCalculoSimplesRepository tipoDfeCalculoRepository,
     TipoReceitaBrutaSimplesRepository tipoReceitaBrutaRepository,
     EnquadramentoRegimeSimplesRepository enquadramentoRepository,
     TransicaoAliquotaCompraGovSimplesRepository transicaoCompraGovRepository,
-    SituacaoIssParAliquotaSimplesRepository situacaoIssRepository) : IParametroReceitaBruta, IParametroOperacaoSimples
+    SituacaoIssParAliquotaSimplesRepository situacaoIssRepository) : IParametroReceitaBruta, IParametroCalculoUnificado
 {
     public string? BuscarSiglaVigentePorId(long tipoDfeId, DateOnly data) =>
         tipoDfeCalculoRepository.BuscarSiglaVigentePorId(tipoDfeId, data);

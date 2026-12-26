@@ -2,6 +2,7 @@ using System.Globalization;
 using CalculadoraRtc.Api.AtividadeSimples.Dto;
 using CalculadoraRtc.Api.AtividadeSimples.Service;
 using CalculadoraRtc.Api.Shared.ExceptionHandler;
+using CalculadoraRtc.Api.Versao.Service;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CalculadoraRtc.Api.AtividadeSimples.Controller;
@@ -9,13 +10,15 @@ namespace CalculadoraRtc.Api.AtividadeSimples.Controller;
 // Os parâmetros chegam como texto: o binder aceitaria 01/01/2027 e confundiria anexos= com ausente.
 [ApiController]
 [Route("calculadora/simples-nacional/atividades")]
-public class AtividadeSimplesController(AtividadeSimplesService service) : ControllerBase
+public class AtividadeSimplesController(AtividadeSimplesService service, VersaoAplicacaoService versao) : ControllerBase
 {
     [HttpGet]
     public List<AtividadeSimplesDomain> ListarAtividades(string? data, string? tpDoc, string? cClassTrib)
     {
         var dataReferencia = LerData(data);
-        return service.Listar(new FiltroAtividades(dataReferencia, LerAnexos(), tpDoc, cClassTrib));
+        var atividades = service.Listar(new FiltroAtividades(dataReferencia, LerAnexos(), tpDoc, cClassTrib));
+        versao.AdicionarHeaders(Response.Headers);
+        return atividades;
     }
 
     [HttpGet("{codigo}")]
@@ -24,7 +27,10 @@ public class AtividadeSimplesController(AtividadeSimplesService service) : Contr
     {
         var filtro = new FiltroAtividades(LerData(data), TpDoc: tpDoc, CClassTrib: cClassTrib);
         var atividade = service.BuscarPorCodigo(codigo, filtro);
-        return atividade is null ? NotFound() : atividade;
+        if (atividade is null)
+            return NotFound();
+        versao.AdicionarHeaders(Response.Headers);
+        return atividade;
     }
 
     private static DateOnly LerData(string? data)

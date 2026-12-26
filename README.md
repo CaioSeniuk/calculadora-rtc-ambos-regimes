@@ -17,7 +17,7 @@ Além do cálculo, traz uma **interface web interativa** e **banco de dados loca
 
 ## Versão de referência da Receita
 
-**Versão deste projeto: 0.1.0** (em desenvolvimento). Ela acompanha as versões abaixo; se a Receita publicar algo mais novo, este projeto está desatualizado.
+**Versão deste projeto: 0.1.0** (em desenvolvimento; definida em `backend/CalculadoraRtc.Api/CalculadoraRtc.Api.csproj`). Ela acompanha as versões abaixo; se a Receita publicar algo mais novo, este projeto está desatualizado.
 
 | Repositório da Receita | Versão | Commit | Data | O que usamos | Situação do port |
 |---|---|---|---|---|---|

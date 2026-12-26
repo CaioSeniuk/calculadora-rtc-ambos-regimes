@@ -28,5 +28,7 @@ public static class JacksonConfig
         json.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
         json.PropertyNameCaseInsensitive = false;
         json.Converters.Add(new OffsetDateTimeCustomDeserializer());
+        // Jackson escreve o nome do enum, não o número.
+        json.Converters.Add(new JsonStringEnumConverter());
     }
 }

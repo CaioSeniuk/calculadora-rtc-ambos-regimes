@@ -6,6 +6,7 @@ using CalculadoraRtc.Api.Domain.Service;
 using CalculadoraRtc.Api.Domain.Service.Exceptions;
 using CalculadoraRtc.Api.Shared.ExceptionHandler;
 using CalculadoraRtc.Api.Shared.ExceptionHandler.Dto;
+using CalculadoraRtc.Api.SimplesNacional.Enumeration;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Hosting;
@@ -13,7 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace CalculadoraRtc.Tests.TestesIntegracao;
 
-public record SondaInput(string? Nome, DateTimeOffset? DhEmi, DateOnly? Data);
+public record SondaInput(string? Nome, DateTimeOffset? DhEmi, DateOnly? Data, EstadoItemSimplesEnum? Estado);
 
 // Exercita o encanamento HTTP sem depender dos controllers de produção.
 [ApiController]
@@ -53,6 +54,14 @@ public class ApiHttpTest(ApiComBanco api) : IClassFixture<ApiComBanco>
 
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
         Assert.Equal($$"""{"dhEmi":"{{data}}"}""", corpo.GetRawText());
+    }
+
+    [Fact]
+    public async Task Enum_entraESaiPeloNome()
+    {
+        var (_, corpo) = await Enviar("""{"estado":"NAO_CALCULADO"}""");
+
+        Assert.Equal("""{"estado":"NAO_CALCULADO"}""", corpo.GetRawText());
     }
 
     [Theory]

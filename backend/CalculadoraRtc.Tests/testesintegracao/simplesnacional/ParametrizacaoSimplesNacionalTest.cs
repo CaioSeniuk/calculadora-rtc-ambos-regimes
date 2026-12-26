@@ -21,6 +21,18 @@ public class ParametrizacaoSimplesNacionalTest(BancoGerado gerado) : IClassFixtu
 
     private readonly ParametroCalculoSimplesService _parametros = Criar(new BancoReferencia(gerado.Arquivo));
 
+    [Theory]
+    [InlineData(2, "NF-e", true, "2027-03-15")]
+    [InlineData(10, "NFS-e", false, "2027-03-15")]
+    [InlineData(2, null, false, "2025-12-31")]
+    public void TipoDfe_siglaENcmZeroSoNaVigencia(long tipoDfeId, string? sigla, bool permiteNcmZero, string data)
+    {
+        var dia = DateOnly.Parse(data);
+
+        Assert.Equal(sigla, _parametros.BuscarSiglaVigentePorId(tipoDfeId, dia));
+        Assert.Equal(permiteNcmZero, _parametros.PermiteNcmZeroVigentePorId(tipoDfeId, dia));
+    }
+
     [Fact]
     public void CatalogoDeAtividades_indicadoresDeIss()
     {

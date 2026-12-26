@@ -10,7 +10,7 @@ if (args is ["gerar-banco"])
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApiDaCalculadora();
 builder.Services.AddApiHttp().AddServicosCalculo();
 
 var app = builder.Build();

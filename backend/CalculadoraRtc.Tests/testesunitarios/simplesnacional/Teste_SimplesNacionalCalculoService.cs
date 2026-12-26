@@ -11,7 +11,7 @@ public class Teste_SimplesNacionalCalculoService
 {
     private readonly SimplesNacionalCalculoService service = new();
 
-    static TipoReceitaBrutaSimples tipoReceita(int codigo)
+    internal static TipoReceitaBrutaSimples tipoReceita(int codigo)
     {
         TipoReceitaBrutaSimples tipo = new TipoReceitaBrutaSimples();
         tipo.Id = codigo;
@@ -55,19 +55,19 @@ public class Teste_SimplesNacionalCalculoService
     }
 
     // CRT=1 — Simples Nacional pleno: gera IBS; devido fica devido, suspenso fica suspenso.
-    static RegimeApuracaoSimples regimeCrt1()
+    internal static RegimeApuracaoSimples regimeCrt1()
     {
         return regime(1, null, true, DestinoValorSimplesEnum.DEVIDO, DestinoValorSimplesEnum.PENDENTE_SUSPENSO);
     }
 
     // CRT=2 — excesso de sublimite: NÃO gera o bloco de IBS na saída.
-    static RegimeApuracaoSimples regimeCrt2()
+    internal static RegimeApuracaoSimples regimeCrt2()
     {
         return regime(2, null, false, DestinoValorSimplesEnum.DEVIDO, DestinoValorSimplesEnum.PENDENTE_SUSPENSO);
     }
 
     // CRT=3 + tpRegimeIBSCBS=2: devido vira pendente/suspenso; o já suspenso vira ZERO (literal na NT).
-    static RegimeApuracaoSimples regimeCrt3TpRegime2()
+    internal static RegimeApuracaoSimples regimeCrt3TpRegime2()
     {
         return regime(3, 2, true, DestinoValorSimplesEnum.PENDENTE_SUSPENSO, DestinoValorSimplesEnum.ZERO);
     }

@@ -14,13 +14,37 @@ public interface IParametroReceitaBruta
     TipoReceitaBrutaSimples? BuscarTipoReceitaBruta(int codigo, DateOnly data);
 }
 
+/// <summary>Parametrização consultada para a operação inteira, antes dos itens.</summary>
+public interface IParametroOperacaoSimples
+{
+    bool TpDocSuportado(int tpDoc, DateOnly data);
+
+    bool TpDocSemTratamentoCalculadora(int tpDoc, DateOnly data);
+
+    RegimeApuracaoSimples? BuscarRegimeApuracao(RegimeCalculoSimplesEnum regime, DateOnly data);
+
+    BigDecimal? BuscarFatorTransicaoCompraGov(DateOnly data);
+
+    TipoDfeCalculoSimples? BuscarTipoDfeCalculo(int tpDoc, DateOnly data);
+
+    string? BuscarSiglaVigentePorId(long tipoDfeId, DateOnly data);
+
+    bool PermiteNcmZeroVigentePorId(long tipoDfeId, DateOnly data);
+}
+
 public class ParametroCalculoSimplesService(
     TipoDfeCalculoSimplesRepository tipoDfeCalculoRepository,
     TipoReceitaBrutaSimplesRepository tipoReceitaBrutaRepository,
     EnquadramentoRegimeSimplesRepository enquadramentoRepository,
     TransicaoAliquotaCompraGovSimplesRepository transicaoCompraGovRepository,
-    SituacaoIssParAliquotaSimplesRepository situacaoIssRepository) : IParametroReceitaBruta
+    SituacaoIssParAliquotaSimplesRepository situacaoIssRepository) : IParametroReceitaBruta, IParametroOperacaoSimples
 {
+    public string? BuscarSiglaVigentePorId(long tipoDfeId, DateOnly data) =>
+        tipoDfeCalculoRepository.BuscarSiglaVigentePorId(tipoDfeId, data);
+
+    public bool PermiteNcmZeroVigentePorId(long tipoDfeId, DateOnly data) =>
+        tipoDfeCalculoRepository.PermiteNcmZeroVigentePorId(tipoDfeId, data);
+
     public bool TpDocSuportado(int tpDoc, DateOnly data) =>
         tipoDfeCalculoRepository.ContarVinculosVigentes(tpDoc, data) > 0;
 

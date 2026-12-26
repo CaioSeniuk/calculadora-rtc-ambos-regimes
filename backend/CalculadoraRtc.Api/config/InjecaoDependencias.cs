@@ -26,6 +26,7 @@ public static class InjecaoDependencias
         .AddNomenclatura()
         .AddValidacaoSimples()
         .AddProcessadorSimples()
+        .AddOperacaoSimples()
         .AddAtividadesSimples()
         .AddVersao();
 
@@ -63,6 +64,11 @@ public static class InjecaoDependencias
         .AddSingleton<ResolucaoClassificacaoItemSimples>()
         .AddSingleton<ResolucaoAtividadeItemSimples>()
         .AddSingleton<ProcessadorItemSimples>();
+
+    private static IServiceCollection AddOperacaoSimples(this IServiceCollection services) => services
+        .AddSingleton<IParametroOperacaoSimples>(p => p.GetRequiredService<ParametroCalculoSimplesService>())
+        .AddSingleton<SimplesNacionalObservabilidadeService>()
+        .AddSingleton<SimplesNacionalErroService>();
 
     private static IServiceCollection AddAtividadesSimples(this IServiceCollection services) => services
         .AddSingleton<IAtividadeSimplesRepository, AtividadeSimplesRepository>()

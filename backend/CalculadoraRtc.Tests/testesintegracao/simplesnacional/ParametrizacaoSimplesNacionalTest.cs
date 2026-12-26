@@ -2,6 +2,7 @@ using CalculadoraRtc.Api.Domain.Service.Exceptions;
 using CalculadoraRtc.Api.Domain.Service;
 using CalculadoraRtc.Api.Domain.Repository;
 using CalculadoraRtc.Api.Domain.Enumeration;
+using CalculadoraRtc.Api.AtividadeSimples.Repository;
 using CalculadoraRtc.Api.Shared.Db;
 using CalculadoraRtc.Api.Shared.Util;
 using CalculadoraRtc.Api.SimplesNacional.Enumeration;
@@ -11,7 +12,7 @@ using CalculadoraRtc.Api.SimplesNacional.Service;
 
 namespace CalculadoraRtc.Tests.TestesIntegracao.SimplesNacional;
 
-// Porte de ParametrizacaoSimplesNacionalTest.java; os do catálogo de atividades entram com o endpoint de atividades.
+// Porte de ParametrizacaoSimplesNacionalTest.java.
 public class ParametrizacaoSimplesNacionalTest(BancoGerado gerado) : IClassFixture<BancoGerado>
 {
     private static readonly DateOnly DataPadrao = new(2027, 3, 15);
@@ -19,6 +20,60 @@ public class ParametrizacaoSimplesNacionalTest(BancoGerado gerado) : IClassFixtu
     private readonly ClassificacaoTributariaSimplesRepository _classificacoes = new(new BancoReferencia(gerado.Arquivo));
 
     private readonly ParametroCalculoSimplesService _parametros = Criar(new BancoReferencia(gerado.Arquivo));
+
+    [Fact]
+    public void CatalogoDeAtividades_indicadoresDeIss()
+    {
+        string[] comIss = ["07", "09", "10", "12", "13", "14"];
+        string[] comBeneficio = ["12", "13"];
+
+        Assert.All(Atividades().BuscarVigentes(DataPadrao), atividade =>
+        {
+            Assert.Equal(comIss.Contains(atividade.CAtivSN), atividade.IssNoSimples);
+            Assert.Equal(comBeneficio.Contains(atividade.CAtivSN), atividade.AdmiteBeneficioMunicipal);
+        });
+    }
+
+    [Fact]
+    public void CatalogoDeAtividades_quinzeLinhasComCodigosOficiaisEIndicadorNaoTributavel()
+    {
+        var atividades = Atividades().BuscarVigentes(DataPadrao);
+        var porOrdem = atividades.ToDictionary(a => a.Ordem);
+
+        Assert.Equal(15, atividades.Count);
+        Assert.All(Enumerable.Range(1, 14), ordem =>
+        {
+            Assert.Equal(ordem.ToString("00", System.Globalization.CultureInfo.InvariantCulture), porOrdem[ordem].CAtivSN);
+            Assert.False(porOrdem[ordem].NaoTributavel);
+            Assert.Equal(ordem == 9 ? "III" : null, porOrdem[ordem].AnexoComFatorR);
+        });
+        Assert.Equal(("90", true), (porOrdem[15].CAtivSN, porOrdem[15].NaoTributavel));
+        Assert.Null(porOrdem[15].AnexoSemFatorR);
+        Assert.Null(porOrdem[15].AnexoComFatorR);
+        Assert.Equal("V", porOrdem[9].AnexoSemFatorR);
+        Assert.Contains("7.02 e 7.05", porOrdem[12].Descricao);
+        Assert.Contains("7.02 e 7.05", porOrdem[13].Descricao);
+        Assert.Contains("ferroviário", porOrdem[10].Descricao);
+        Assert.Contains("16.01", porOrdem[10].Descricao);
+    }
+
+    [Fact]
+    public void AssociativaDeAtividades_vinculosVigentesConformeACarga()
+    {
+        var porId = Atividades().BuscarVigentes(DataPadrao).ToDictionary(a => a.Id, a => a.CAtivSN);
+        var vinculos = Atividades().BuscarVinculosTpDocVigentes(DataPadrao);
+        var porCodigo = vinculos.ToLookup(v => porId[v.AtividadeId], v => v.TpDoc);
+
+        Assert.Equal(29, vinculos.Count);
+        Assert.All(["01", "02", "03", "04"], codigo => Assert.Equal([55, 65], porCodigo[codigo].Order()));
+        Assert.All(["07", "08", "09", "10", "11", "12", "13", "14"],
+            codigo => Assert.Equal([91], porCodigo[codigo].Order()));
+        Assert.Equal([57, 63, 67, 93], porCodigo["05"].Order());
+        Assert.Equal([62], porCodigo["06"].Order());
+        Assert.Equal([55, 57, 62, 63, 65, 67, 91, 93], porCodigo["90"].Order());
+    }
+
+    private AtividadeSimplesRepository Atividades() => new(new BancoReferencia(gerado.Arquivo));
 
     [Theory]
     [InlineData(55, true)]

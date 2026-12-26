@@ -16,7 +16,11 @@ public static class JacksonConfig
             .AddControllers(options => options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true)
             .AddJsonOptions(json => Configurar(json.JsonSerializerOptions))
             .ConfigureApiBehaviorOptions(options =>
-                options.InvalidModelStateResponseFactory = ApiExceptionHandler.MensagemIncompreensivel);
+            {
+                options.InvalidModelStateResponseFactory = ApiExceptionHandler.MensagemIncompreensivel;
+                // O Java responde 404 sem corpo.
+                options.SuppressMapClientErrors = true;
+            });
         // O corpo de erro é escrito fora do MVC, com as opções do Http.Json.
         services.ConfigureHttpJsonOptions(json => Configurar(json.SerializerOptions));
         services.AddExceptionHandler<ApiExceptionHandler>();

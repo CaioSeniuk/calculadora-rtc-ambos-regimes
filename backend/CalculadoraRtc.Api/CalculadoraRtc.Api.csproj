@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Version>0.1.0</Version>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
+  </ItemGroup>
+
+  <!-- A pasta publicada não tem os scripts Flyway, então o banco é gerado aqui e vai pronto. -->
+  <!-- shortcut: executa a API na máquina que publica; publish para outro SO/arquitetura precisa gerar o banco à parte. -->
+  <Target Name="PublicarBancoReferencia" AfterTargets="ComputeResolvedFilesToPublishList">
+    <Exec Command="dotnet &quot;$(TargetPath)&quot; gerar-banco" WorkingDirectory="$(MSBuildProjectDirectory)" />
+    <ItemGroup>
+      <ResolvedFileToPublish Include="calculadora/db/calculadora-pro.db" RelativePath="calculadora/db/calculadora-pro.db" CopyToPublishDirectory="Always" />
+    </ItemGroup>
+  </Target>
+
+</Project>

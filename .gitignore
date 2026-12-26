@@ -43,6 +43,7 @@ ScaffoldingReadMe.txt
 ~$*
 *~
 CodeCoverage/
+.delta
 
 # MSBuild Binary and Structured Log
 *.binlog
@@ -55,3 +56,9 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# banco gerado por backend/flyway
+backend/CalculadoraRtc.Api/calculadora/
+
+# worktrees locais do Claude Code
+.claude/worktrees/

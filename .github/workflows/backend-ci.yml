@@ -1,0 +1,33 @@
+name: backend-ci
+
+on:
+  pull_request:
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore
+      - run: dotnet format --verify-no-changes --no-restore
+      - run: dotnet build --no-restore -c Release -warnaserror
+      - run: dotnet test --no-build -c Release
+      # A API publicada não sobe sem o banco.
+      - run: |
+          dotnet publish CalculadoraRtc.Api --no-build -c Release -o "$RUNNER_TEMP/api"
+          test -s "$RUNNER_TEMP/api/calculadora/db/calculadora-pro.db"

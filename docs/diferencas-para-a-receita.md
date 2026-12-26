@@ -1,0 +1,51 @@
+# Diferenças para o código da Receita
+
+Referência: [calculadora-rtc-simples-nacional](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional)
+1.0.2, commit [`a926d5a`](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional/commit/a926d5a).
+
+A comparação do lado Java foi feita **lendo o código**; o Java não foi executado. O lado .NET foi conferido no
+código, nos testes e, para as entradas e rotas abaixo, contra a API publicada.
+
+**Regra:** toda mudança que afaste o port do Java entra neste arquivo no mesmo PR.
+
+## Correções que o Java não tem
+
+| Assunto | No Java | No port | Por quê | Muda a resposta? |
+|---|---|---|---|---|
+| `"itens":[null]` no cálculo com alíquotas informadas | o item é lido sem checar `null`; pela leitura, responde 500 | o item é tratado como vazio e volta com os erros dele, como o `/nao-assistido` já faz nos dois lados | o cliente precisa saber qual item está errado | sim, 200 em vez de 500 |
+| Falha técnica no cálculo de um item | `log.debug` | `LogError` | o item volta com HTTP 200; sem o log, o erro some | não |
+| Publicação | a pasta `calculadora/db` acompanha a aplicação, ou o banco é baixado na subida | o `dotnet publish` gera o banco e o inclui na saída | a pasta publicada não tem os scripts SQL | não |
+
+## Entradas que o port trata de outra forma
+
+| Entrada | No port | No Java (pelos padrões do Jackson, não verificado em execução) |
+|---|---|---|
+| `""` ou `1.5` em campo inteiro (`numero`) | 400, mensagem incompreensível | tende a aceitar |
+| `"true"` ou `1` em campo booleano (`impedimentoSublimite`) | 400, mensagem incompreensível | tende a aceitar |
+| Corpo acima de cerca de 30 MB | recusado pelo limite padrão do servidor | não achei limite configurado |
+
+O texto em `detail` dos erros 400 vem da biblioteca JSON de cada lado e, portanto, é diferente.
+
+## Não portado
+
+| O que o Java tem | Situação no port |
+|---|---|
+| `GET /versao/status` (perfil offline, compara com a versão publicada) | não existe (404) |
+| Download do banco na subida (`DB_DOWNLOAD_URL`) | não existe; o banco é gerado com `gerar-banco` |
+| CORS (libera `http://localhost:4200`) | não existe; um front em outra origem será bloqueado pelo navegador |
+| Spring Security (cabeçalho `X-Frame-Options: SAMEORIGIN`) | não existe |
+| Health check e métricas Prometheus na porta 9103 | não existem |
+| Swagger UI e `/api-docs` | só o documento OpenAPI em `/openapi/v1.json`, no ambiente Development |
+| Compressão gzip das respostas | não existe |
+| Cache das consultas ao banco (`@Cacheable`) | não existe; cada consulta vai ao SQLite |
+| Testes `Teste_ArredondamentoUtilsCopiaUnica`, `Teste_DependenciasNucleo`, `Teste_VersaoOfflineService` e o utilitário `FontesJava` | não portados; o último teste depende do `/versao/status` |
+
+## Escolhas de implementação
+
+| Assunto | No Java | No port | Muda a resposta? |
+|---|---|---|---|
+| Itens da operação | processados em paralelo (virtual threads) | um por vez, na ordem | não; o desempenho não foi comparado |
+| Decimal exato | `java.math.BigDecimal` | `BigDecimal` próprio sobre `BigInteger`, porque o `decimal` do .NET tem precisão limitada | não esperado; coberto por testes, sem comparação lado a lado |
+| Banco de referência | recebido pronto | gerado dos scripts SQL do [regime regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular) 1.7.3, copiados em `backend/flyway` | o banco não foi comparado com o da Receita |
+| Acesso ao banco | JPA/Hibernate | SQL direto, somente leitura | não esperado |
+| HTTPS | não achei redirecionamento | redireciona para HTTPS quando há porta HTTPS configurada | só nesse caso |

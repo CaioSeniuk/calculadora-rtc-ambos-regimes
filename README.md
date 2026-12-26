@@ -1,2 +1,91 @@
-# calculadora-rtc-ambos-regimes
-Sistema que realiza o cálculo da CBS, do IBS e do Imposto Seletivo (Reforma Tributária do Consumo — LC 214/2025) nas operações do regime geral e Regime Simples Nacional
+# Calculadora RTC
+
+![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)
+![C#](https://img.shields.io/badge/C%23-239120?logo=csharp&logoColor=white)
+![License](https://img.shields.io/github/license/caioseniuk/calculadora-rtc-ambos-regimes)
+
+Sistema web que calcula **CBS**, **IBS** e **Imposto Seletivo (IS)** da Reforma Tributária do Consumo ([LC 214/2025](https://www.planalto.gov.br/ccivil_03/leis/lcp/Lcp214.htm)), tanto no **Regime Regular** quanto no **Simples Nacional**.
+
+## Sobre o projeto
+
+Este projeto é uma reescrita (*port*) para **.NET 10** das calculadoras oficiais da Receita Federal do Brasil:
+
+- [calculadora-rtc-regime-regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular)
+- [calculadora-rtc-simples-nacional](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional)
+
+Além do cálculo, traz uma **interface web interativa** e **banco de dados local** para persistir os resultados.
+
+## Versão de referência da Receita
+
+**Versão deste projeto: 0.1.0** (em desenvolvimento; definida em `backend/CalculadoraRtc.Api/CalculadoraRtc.Api.csproj`). Ela acompanha as versões abaixo; se a Receita publicar algo mais novo, este projeto está desatualizado.
+
+| Repositório da Receita | Versão | Commit | Data | O que usamos | Situação do port |
+|---|---|---|---|---|---|
+| [calculadora-rtc-simples-nacional](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional/releases) | 1.0.2 | [`a926d5a`](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional/commit/a926d5a) | 19/11/2026 | código do cálculo | portado: cálculo assistido e não assistido, atividades e versão |
+| [calculadora-rtc-regime-regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/releases) | 1.7.3 | [`0d4b073`](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/commit/0d4b073) | 26/11/2026 | scripts do banco (até a `V0074`) | cálculo ainda não iniciado |
+
+Ao atualizar para uma versão nova da Receita, atualize esta tabela e a versão do projeto no mesmo PR.
+
+O que o port faz de forma diferente do Java está em [docs/diferencas-para-a-receita.md](docs/diferencas-para-a-receita.md).
+
+## Funcionalidades
+
+- Cálculo de CBS, IBS e Imposto Seletivo
+- Suporte aos regimes **Regular** e **Simples Nacional**
+- Interface web interativa
+- Persistência local dos cálculos
+
+## Tecnologias
+
+| Camada | Tecnologia |
+|---|---|
+| Back-end | .NET 10 (ASP.NET Core Web API) |
+| Front-end | Em definição |
+| Banco de dados | Local, com persistência |
+
+## Estrutura
+
+```
+.
+├── backend/
+│   ├── CalculadoraRtc.Api/     # API em .NET
+│   ├── CalculadoraRtc.Tests/   # testes unitários e de integração
+│   └── flyway/                 # scripts que geram o banco de referência
+└── frontend/   # Interface web
+```
+
+## Endpoints disponíveis
+
+| Método | Caminho | O que faz |
+|---|---|---|
+| `POST` | `/api/calculadora/observabilidade/simples-nacional` | cálculo com as alíquotas informadas |
+| `POST` | `/api/calculadora/observabilidade/simples-nacional/nao-assistido` | cálculo a partir da atividade, sem informar alíquotas |
+| `GET` | `/api/calculadora/observabilidade/simples-nacional/erros` | consulta dos códigos de erro |
+| `GET` | `/api/calculadora/simples-nacional/atividades` e `/{codigo}` | catálogo de atividades |
+| `GET` | `/api/versao` | versão da aplicação e do banco |
+
+## Como executar
+
+Pré-requisito: [SDK do .NET 10](https://dotnet.microsoft.com/download).
+
+```bash
+git clone https://github.com/caioseniuk/calculadora-rtc-ambos-regimes.git
+cd calculadora-rtc-ambos-regimes/backend
+dotnet run --project CalculadoraRtc.Api -- gerar-banco
+dotnet run --project CalculadoraRtc.Api
+```
+
+A API só sobe depois de o banco de referência ser gerado (`gerar-banco`).
+
+O `dotnet publish CalculadoraRtc.Api -c Release -o <pasta>` já gera o banco e o leva junto. Como o caminho
+do banco é relativo, inicie a API de dentro da pasta publicada: `dotnet CalculadoraRtc.Api.dll`.
+
+Para rodar os testes, na pasta `backend/`:
+
+```bash
+dotnet test
+```
+
+## Licença
+
+Distribuído sob a licença descrita em [LICENSE](LICENSE).

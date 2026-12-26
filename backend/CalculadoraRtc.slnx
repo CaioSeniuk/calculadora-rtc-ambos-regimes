@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="CalculadoraRtc.Api/CalculadoraRtc.Api.csproj" />
+  <Project Path="CalculadoraRtc.Tests/CalculadoraRtc.Tests.csproj" />
+</Solution>

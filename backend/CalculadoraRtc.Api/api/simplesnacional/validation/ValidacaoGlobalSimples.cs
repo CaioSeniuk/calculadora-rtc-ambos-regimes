@@ -9,7 +9,7 @@ using static CalculadoraRtc.Api.SimplesNacional.Validation.TextoEntradaSimples;
 namespace CalculadoraRtc.Api.SimplesNacional.Validation;
 
 /// <summary>Validações da operação inteira no endpoint clássico (no Java, no serviço de observabilidade).</summary>
-public class ValidacaoGlobalSimples(ParametroCalculoSimplesService parametroService)
+public class ValidacaoGlobalSimples(IParametroOperacaoSimples parametroService)
 {
     /// <summary>
     /// Lista vazia = operação aceita. Exemplo: <c>Validar(operacao, baseUrl)</c>.

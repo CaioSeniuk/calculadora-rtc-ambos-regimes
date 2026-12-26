@@ -1,9 +1,10 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace CalculadoraRtc.Tests.TestesIntegracao.AtividadeSimples;
 
-// Porte de AtividadeSimplesControllerTest.java. Falta a coerência com o cálculo, que depende da observabilidade.
+// Porte de AtividadeSimplesControllerTest.java.
 public class AtividadeSimplesControllerTest(ApiComBanco api) : IClassFixture<ApiComBanco>
 {
     private const string Endpoint = "/api/calculadora/simples-nacional/atividades";
@@ -255,5 +256,49 @@ public class AtividadeSimplesControllerTest(ApiComBanco api) : IClassFixture<Api
 
         Assert.Equal(HttpStatusCode.NotFound, resposta.StatusCode);
         Assert.Equal("", await resposta.Content.ReadAsStringAsync());
+    }
+
+    // Trava de coerência: a admissibilidade da listagem tem que bater com o que o cálculo faz.
+    // cClassTrib 410999 (tpRBSN=0) dispensa alíquotas, e o estado passa a depender só do cAtivSN.
+    [Theory]
+    [InlineData("55")]
+    [InlineData("57")]
+    [InlineData("62")]
+    [InlineData("63")]
+    [InlineData("65")]
+    [InlineData("67")]
+    [InlineData("91")]
+    [InlineData("93")]
+    public async Task AdmissibilidadeCoerenteComOCalculoParaTodaACargaAtual(string tpDoc)
+    {
+        var atividades = (await Obter($"?{Data}&tpDoc={tpDoc}")).EnumerateArray().ToList();
+        Assert.Equal(15, atividades.Count);
+        var itens = atividades.Select((atividade, i) => new
+        {
+            numero = i + 1,
+            cAtivSN = atividade.GetProperty("codigo").GetString(),
+            cClassTrib = "410999",
+            baseCalculo = "100.00",
+            valorImpostoSeletivo = "0.00",
+        });
+        var operacao = new
+        {
+            id = "507f1f77bcf86cd799439011",
+            versao = "2.0.0",
+            data = "2027-01-01",
+            tpDoc,
+            CRT = "1",
+            itens,
+        };
+
+        var resposta = await _cliente.PostAsJsonAsync(
+            "/api/calculadora/observabilidade/simples-nacional", operacao,
+            new JsonSerializerOptions { PropertyNamingPolicy = null });
+
+        Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
+        var objetos = JsonDocument.Parse(await resposta.Content.ReadAsStringAsync()).RootElement.GetProperty("objetos");
+        Assert.Equal(
+            atividades.Select(a => a.GetProperty("admissivelNoDocumento").GetBoolean() ? "CALCULADO" : "NAO_CALCULADO"),
+            objetos.EnumerateArray().Select(objeto => objeto.GetProperty("estadoItem").GetString()));
     }
 }

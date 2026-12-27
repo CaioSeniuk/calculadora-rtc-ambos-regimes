@@ -49,3 +49,12 @@ O texto em `detail` dos erros 400 vem da biblioteca JSON de cada lado e, portant
 | Banco de referência | recebido pronto | gerado dos scripts SQL do [regime regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular) 1.7.3, copiados em `backend/flyway` | o banco não foi comparado com o da Receita |
 | Acesso ao banco | JPA/Hibernate | SQL direto, somente leitura | não esperado |
 | HTTPS | não achei redirecionamento | redireciona para HTTPS quando há porta HTTPS configurada | só nesse caso |
+
+## Regime Regular
+
+Referência: versão 1.7.3, commit `0d4b073`. Por enquanto só o avaliador e os dados de referência.
+
+| Ponto | Java | .NET | Efeito |
+|---|---|---|---|
+| Avaliador de expressões | JEXL | parser próprio com `+ - * /`, parênteses, números e variáveis | uma fórmula nova com outro operador falha; há teste com todas as do banco |
+| Número escrito na fórmula | `1.00` vira `double` (`1.0`) | mantém as casas (`1.00`) | mesmo valor, escala diferente antes do arredondamento |

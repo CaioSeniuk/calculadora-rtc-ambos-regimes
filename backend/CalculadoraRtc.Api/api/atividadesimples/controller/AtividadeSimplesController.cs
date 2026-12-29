@@ -9,10 +9,14 @@ namespace CalculadoraRtc.Api.AtividadeSimples.Controller;
 
 // Os parâmetros chegam como texto: o binder aceitaria 01/01/2027 e confundiria anexos= com ausente.
 [ApiController]
+[Tags("Atividades do Simples Nacional")]
 [Route("calculadora/simples-nacional/atividades")]
 public class AtividadeSimplesController(AtividadeSimplesService service, VersaoAplicacaoService versao) : ControllerBase
 {
     [HttpGet]
+    [EndpointName("listarAtividades")]
+    [EndpointSummary("Listar atividades do Simples Nacional")]
+    [EndpointDescription(DescricoesAtividadeSimples.Listar)]
     public List<AtividadeSimplesDomain> ListarAtividades(string? data, string? tpDoc, string? cClassTrib)
     {
         var dataReferencia = LerData(data);
@@ -22,6 +26,9 @@ public class AtividadeSimplesController(AtividadeSimplesService service, VersaoA
     }
 
     [HttpGet("{codigo}")]
+    [EndpointName("buscarAtividade")]
+    [EndpointSummary("Consultar atividade do Simples Nacional por código")]
+    [EndpointDescription(DescricoesAtividadeSimples.Buscar)]
     public ActionResult<AtividadeSimplesDomain> BuscarAtividade(
         string codigo, string? data, string? tpDoc, string? cClassTrib)
     {

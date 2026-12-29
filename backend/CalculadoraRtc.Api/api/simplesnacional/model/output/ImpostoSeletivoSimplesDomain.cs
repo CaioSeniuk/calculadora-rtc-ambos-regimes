@@ -4,6 +4,11 @@ using CalculadoraRtc.Api.Shared.Util;
 
 namespace CalculadoraRtc.Api.SimplesNacional.Model.Output;
 
-/// <summary>IS repassado da entrada, sem recálculo.</summary>
+// IS repassado da entrada, sem recálculo.</summary>
 public record ImpostoSeletivoSimplesDomain(
-    [property: JsonConverter(typeof(BigDecimalTDec1302Serializer))] BigDecimal Valor);
+    BigDecimal Valor)
+{
+    /// <summary>Valor do Imposto Seletivo</summary>
+    [JsonConverter(typeof(BigDecimalTDec1302Serializer))]
+    public BigDecimal Valor { get; init; } = Valor;
+}

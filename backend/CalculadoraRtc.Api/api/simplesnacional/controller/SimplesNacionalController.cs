@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace CalculadoraRtc.Api.SimplesNacional.Controller;
 
 [ApiController]
+[Tags("Observabilidade - Calculadora do Simples Nacional")]
 [ProducesErrorResponseType(typeof(void))]
 [Route("calculadora/observabilidade/simples-nacional")]
 public class SimplesNacionalController(
@@ -20,9 +21,11 @@ public class SimplesNacionalController(
     CalculoSimplesUnificadoService unificadoService) : ControllerBase
 {
     [HttpPost]
+    [EndpointName("calcularTributosSimplesNacional")]
+    [EndpointSummary("OBSOLETO — Cálculo do Simples Nacional com alíquotas por item (NT 2026.005)")]
+    [EndpointDescription(DescricoesSimplesNacional.Calcular)]
     [Consumes("application/json")]
     [Obsolete("Use POST calculadora/observabilidade/simples-nacional/nao-assistido.")]
-    [EndpointDescription("Contrato 2.x, obsoleto: integrações novas devem usar /nao-assistido.")]
     [ProducesResponseType<ObservabilidadeSimplesDomain>(StatusCodes.Status200OK, "application/json",
         Description = RespostasDoSimples.Processado)]
     [RespostaDeErro(StatusCodes.Status400BadRequest, RespostasDoSimples.FormatoNaoReconhecido)]
@@ -37,6 +40,9 @@ public class SimplesNacionalController(
     }
 
     [HttpPost("nao-assistido")]
+    [EndpointName("calcularTributosSimplesNacionalNaoAssistido")]
+    [EndpointSummary("Cálculo NÃO ASSISTIDO do Simples Nacional para todos os documentos fiscais")]
+    [EndpointDescription(DescricoesSimplesNacional.CalcularNaoAssistido)]
     [Consumes("application/json")]
     [ProducesResponseType<ObservabilidadeSimplesDomain>(StatusCodes.Status200OK, "application/json",
         Description = RespostasDoSimples.Processado)]
@@ -59,6 +65,9 @@ public class SimplesNacionalController(
     private string BaseUrl() => $"{Request.Scheme}://{Request.Host.Host}";
 
     [HttpGet("erros")]
+    [EndpointName("buscarErro")]
+    [EndpointSummary("Consultar descrição de erro do Simples Nacional")]
+    [EndpointDescription(DescricoesSimplesNacional.BuscarErro)]
     [ProducesResponseType<ErroDescricaoSimples>(StatusCodes.Status200OK, "application/json",
         Description = RespostasDoSimples.ErroEncontrado)]
     [ProducesResponseType(StatusCodes.Status404NotFound, Description = RespostasDoSimples.ErroNaoEncontrado)]

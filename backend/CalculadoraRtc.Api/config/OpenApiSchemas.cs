@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
 using CalculadoraRtc.Api.Shared.Util;
 using CalculadoraRtc.Api.SimplesNacional.Model.Input;
@@ -6,6 +7,13 @@ using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 
 namespace CalculadoraRtc.Api.Config;
+
+/// <summary>Exemplo de cada item de uma lista. Exemplo: <c>[ExemploDeItem("55")]</c>.</summary>
+[AttributeUsage(AttributeTargets.Property)]
+public sealed class ExemploDeItemAttribute(string valor) : Attribute
+{
+    public string Valor { get; } = valor;
+}
 
 public static class OpenApiSchemas
 {
@@ -73,8 +81,21 @@ public static class OpenApiSchemas
             schema.Pattern = null;
         }
         if (typeof(IEnumerable<string>).IsAssignableFrom(efetivo) && efetivo != typeof(string))
-            schema.Items = new OpenApiSchema { Type = JsonSchemaType.String };
+            schema.Items = ItemDeTexto(contexto);
         AjustarObjeto(schema, efetivo);
+    }
+
+    private static OpenApiSchema ItemDeTexto(OpenApiSchemaTransformerContext contexto)
+    {
+        var declarado = contexto.JsonPropertyInfo?.AttributeProvider?
+            .GetCustomAttributes(typeof(ExemploDeItemAttribute), false)
+            .OfType<ExemploDeItemAttribute>()
+            .FirstOrDefault();
+        return new OpenApiSchema
+        {
+            Type = JsonSchemaType.String,
+            Examples = declarado is null ? null : [JsonValue.Create(declarado.Valor)!],
+        };
     }
 
     private static void AjustarObjeto(OpenApiSchema schema, Type tipo)

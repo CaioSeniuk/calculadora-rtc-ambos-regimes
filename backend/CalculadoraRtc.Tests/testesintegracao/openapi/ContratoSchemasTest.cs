@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace CalculadoraRtc.Tests.TestesIntegracao.OpenApi;
 
-// Descrições e exemplos ficam fora: aqui se compara só a forma dos schemas.
+// Descrições e exemplos dos campos ficam no ContratoCamposTest; os dos itens de lista contam como forma.
 public class ContratoSchemasTest(ContratoOpenApi contrato) : IClassFixture<ContratoOpenApi>
 {
     // Não portado, como a rota que o usa.
@@ -46,9 +46,6 @@ public class ContratoSchemasTest(ContratoOpenApi contrato) : IClassFixture<Contr
         var copia = schema.DeepClone().AsObject();
         copia.Remove("description");
         copia.Remove("example");
-        var items = copia["items"]?.AsObject();
-        items?.Remove("description");
-        items?.Remove("example");
         return ContratoOpenApi.Canonico(ajuste(copia));
     }
 

@@ -5,9 +5,6 @@ namespace CalculadoraRtc.Tests.TestesIntegracao.OpenApi;
 // Descrições e exemplos dos campos ficam no ContratoCamposTest; os dos itens de lista contam como forma.
 public class ContratoSchemasTest(ContratoOpenApi contrato) : IClassFixture<ContratoOpenApi>
 {
-    // Não portado, como a rota que o usa.
-    private static readonly string[] ForaDaComparacao = ["VersaoOfflineDomain"];
-
     [Fact]
     public void DeveTerOsMesmosSchemasDoJava() =>
         Assert.Equal(Nomes(contrato.Java), Nomes(contrato.Port));
@@ -16,13 +13,10 @@ public class ContratoSchemasTest(ContratoOpenApi contrato) : IClassFixture<Contr
     public void DeveDeclararOsSchemasComoOJava() =>
         Assert.Equal(Formas(contrato.Java, Corrigir), Formas(contrato.Port, no => no));
 
-    private static IEnumerable<string> Nomes(JsonObject documento) => Schemas(documento)
+    private static IEnumerable<string> Nomes(JsonObject documento) => ContratoOpenApi.Schemas(documento)
         .Select(schema => schema.Key)
-        .Except(ForaDaComparacao)
+        .Except([ContratoOpenApi.SchemaNaoPortado])
         .Order(StringComparer.Ordinal);
-
-    private static JsonObject Schemas(JsonObject documento) =>
-        documento["components"]!["schemas"]!.AsObject();
 
     // Uma linha por propriedade, para a falha apontar o campo.
     private static List<string> Formas(JsonObject documento, Func<JsonNode, JsonNode> ajuste)
@@ -30,7 +24,7 @@ public class ContratoSchemasTest(ContratoOpenApi contrato) : IClassFixture<Contr
         var linhas = new List<string>();
         foreach (var nome in Nomes(documento))
         {
-            var schema = Schemas(documento)[nome]!.DeepClone().AsObject();
+            var schema = ContratoOpenApi.Schemas(documento)[nome]!.DeepClone().AsObject();
             var propriedades = schema["properties"]?.AsObject() ?? [];
             schema.Remove("properties");
             linhas.Add($"{nome} {Forma(schema, ajuste)}");

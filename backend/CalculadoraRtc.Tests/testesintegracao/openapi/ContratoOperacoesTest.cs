@@ -5,7 +5,6 @@ namespace CalculadoraRtc.Tests.TestesIntegracao.OpenApi;
 public class ContratoOperacoesTest(ContratoOpenApi contrato) : IClassFixture<ContratoOpenApi>
 {
     // Não portada de propósito: ver docs/diferencas-para-a-receita.md.
-    private const string CaminhoNaoPortado = "/versao/status";
     private const string TagNaoPortada = "Versão da aplicação offline";
 
     public static TheoryData<string> Campos => new("tags", "operationId", "summary", "description");
@@ -36,9 +35,7 @@ public class ContratoOperacoesTest(ContratoOpenApi contrato) : IClassFixture<Con
         .Order(StringComparer.Ordinal);
 
     private static IEnumerable<string> PorOperacao(JsonObject documento, string campo) =>
-        documento["paths"]!.AsObject()
-            .Where(caminho => caminho.Key != CaminhoNaoPortado)
-            .SelectMany(caminho => caminho.Value!.AsObject()
-                .Select(operacao => $"{operacao.Key} {caminho.Key} = {operacao.Value![campo]?.ToJsonString()}"))
+        ContratoOpenApi.Operacoes(documento)
+            .Select(operacao => $"{operacao.Rota} = {operacao.Corpo[campo]?.ToJsonString()}")
             .Order(StringComparer.Ordinal);
 }

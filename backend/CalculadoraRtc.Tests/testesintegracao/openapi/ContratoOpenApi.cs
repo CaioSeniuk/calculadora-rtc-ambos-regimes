@@ -23,8 +23,12 @@ public sealed class ContratoOpenApi : IAsyncLifetime
 
     public async Task DisposeAsync() => await _api.DisposeAsync();
 
-    // Não portada de propósito: ver docs/diferencas-para-a-receita.md.
+    // Não portados de propósito: ver docs/diferencas-para-a-receita.md.
     private const string RotaNaoPortada = "GET /versao/status";
+    public const string SchemaNaoPortado = "VersaoOfflineDomain";
+
+    /// <summary>Schemas nomeados de um documento. Exemplo: <c>Schemas(contrato.Port)</c>.</summary>
+    public static JsonObject Schemas(JsonObject documento) => documento["components"]!["schemas"]!.AsObject();
 
     /// <summary>Operações de um documento, sem a rota não portada. Exemplo: <c>Operacoes(contrato.Java)</c>.</summary>
     public static IEnumerable<(string Rota, JsonObject Corpo)> Operacoes(JsonObject documento) =>

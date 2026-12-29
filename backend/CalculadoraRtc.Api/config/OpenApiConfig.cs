@@ -6,6 +6,7 @@ public static class OpenApiConfig
     public static IServiceCollection AddOpenApiDaCalculadora(this IServiceCollection services) =>
         services.AddOpenApi(options => options
             .DocumentarSchemas()
+            .DocumentarAnulaveis()
             .DocumentarParametros()
             .DocumentarOperacoes());
 }

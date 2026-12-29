@@ -21,7 +21,8 @@ public class OpenApiSmokeTest(ApiComBanco factory) : IClassFixture<ApiComBanco>
         Assert.Equal("string", item.GetProperty("baseCalculo").GetProperty("type").GetString());
         Assert.False(item.TryGetProperty("NCM", out _));
         Assert.False(item.TryGetProperty("NBS", out _));
-        Assert.Equal("string", schemas.GetProperty("BigDecimal").GetProperty("type").GetString());
+        var total = schemas.GetProperty("TotalSimplesDomain").GetProperty("properties");
+        Assert.Equal("string", total.GetProperty("vBC").GetProperty("type").GetString());
     }
 
     [Fact]

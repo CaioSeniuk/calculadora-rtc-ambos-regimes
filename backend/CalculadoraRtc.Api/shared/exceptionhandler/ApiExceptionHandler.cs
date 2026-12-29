@@ -36,9 +36,20 @@ public class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : IExcepti
     /// </summary>
     public static IActionResult MensagemIncompreensivel(ActionContext context)
     {
+        RegistrarCamposIlegiveis(context);
         var problema = Problema(context.HttpContext, StatusCodes.Status400BadRequest,
             "Mensagem incompreensível", DetalheIncompreensivel, Tipo(context.HttpContext, "mensagem-incompreensivel"));
         return new ObjectResult(problema) { StatusCode = problema.Status, ContentTypes = { TipoDeConteudo } };
+    }
+
+    // Só os caminhos dos campos: as mensagens dos conversores repetem o valor enviado pelo cliente.
+    private static void RegistrarCamposIlegiveis(ActionContext context)
+    {
+        var campos = context.ModelState.Where(item => item.Value!.Errors.Count > 0).Select(item => item.Key);
+        context.HttpContext.RequestServices.GetRequiredService<ILogger<ApiExceptionHandler>>().LogWarning(
+            "Corpo ilegível em {Caminho}; campos: {Campos}",
+            context.HttpContext.Request.PathBase.Add(context.HttpContext.Request.Path).Value,
+            string.Join(", ", campos));
     }
 
     /// <summary>

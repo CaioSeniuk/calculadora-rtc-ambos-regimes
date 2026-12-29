@@ -6,34 +6,42 @@ namespace CalculadoraRtc.Api.SimplesNacional.Model.Output;
 
 public record TotalSimplesDomain
 {
+    /// <summary>Soma de vRBSNitem dos itens CALCULADO e NAO_CALCULADO (NT 2026.005)</summary>
     [JsonPropertyName("vRBSNtot")]
     [JsonConverter(typeof(BigDecimalTDec1302Serializer))]
     public BigDecimal? VRBSNtot { get; init; }
 
+    /// <summary>Soma de vBC (base de cálculo de IBS/CBS) dos itens CALCULADO. Itens NAO_CALCULADO não têm vBC e ficam fora desta soma; suprimido quando nenhum item o tem</summary>
     [JsonPropertyName("vBC")]
     [JsonConverter(typeof(BigDecimalTDec1302Serializer))]
     public BigDecimal? VBC { get; init; }
 
+    /// <summary>Soma de vIBSSN dos itens calculados. Suprimido quando nenhum item gera IBS (CRT=2)</summary>
     [JsonPropertyName("vIBSSNtot")]
     [JsonConverter(typeof(BigDecimalTDec1302Serializer))]
     public BigDecimal? VIBSSNtot { get; init; }
 
+    /// <summary>Soma de vIBSPendSusp dos itens calculados. Suprimido quando nenhum item gera IBS (CRT=2)</summary>
     [JsonPropertyName("vIBSSNtotPendSusp")]
     [JsonConverter(typeof(BigDecimalTDec1302Serializer))]
     public BigDecimal? VIBSSNtotPendSusp { get; init; }
 
+    /// <summary>Soma de vCBSSN dos itens calculados</summary>
     [JsonPropertyName("vCBSSNtot")]
     [JsonConverter(typeof(BigDecimalTDec1302Serializer))]
     public BigDecimal? VCBSSNtot { get; init; }
 
+    /// <summary>Soma de vCBSPendSusp dos itens calculados</summary>
     [JsonPropertyName("vCBSSNtotPendSusp")]
     [JsonConverter(typeof(BigDecimalTDec1302Serializer))]
     public BigDecimal? VCBSSNtotPendSusp { get; init; }
 
+    /// <summary>Soma de IS.valor dos itens calculados (conveniência do projeto: o IS não integra o evento da NT)</summary>
     [JsonPropertyName("totalIs")]
     [JsonConverter(typeof(BigDecimalTDec1302Serializer))]
     public BigDecimal? TotalIs { get; init; }
 
+    /// <summary>vIBSSNtot + vCBSSNtot + totalIs (somente os valores devidos)</summary>
     [JsonPropertyName("totalTributos")]
     [JsonConverter(typeof(BigDecimalTDec1302Serializer))]
     public BigDecimal? TotalTributos { get; init; }

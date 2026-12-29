@@ -1,6 +1,8 @@
 using CalculadoraRtc.Api.Shared.ExceptionHandler.Dto;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.AspNetCore.WebUtilities;
 
 namespace CalculadoraRtc.Api.Shared.ExceptionHandler;
 
@@ -8,6 +10,9 @@ namespace CalculadoraRtc.Api.Shared.ExceptionHandler;
 public class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : IExceptionHandler
 {
     private const string TipoDeConteudo = "application/problem+json";
+
+    // O texto do parser expõe nomes de classes internas, então a resposta leva uma mensagem fixa.
+    private const string DetalheIncompreensivel = "Estrutura e/ou dados informados em formato não reconhecido.";
 
     public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken cancellationToken)
     {
@@ -31,16 +36,43 @@ public class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : IExcepti
     /// </summary>
     public static IActionResult MensagemIncompreensivel(ActionContext context)
     {
-        // Chave "" ou "$..." é erro de leitura do JSON; as demais são consequência dele.
-        var mensagem = context.ModelState
-            .OrderByDescending(item => item.Key.Length == 0 || item.Key.StartsWith('$'))
-            .SelectMany(item => item.Value!.Errors)
-            .Select(erro => erro.ErrorMessage)
-            .FirstOrDefault();
         var problema = Problema(context.HttpContext, StatusCodes.Status400BadRequest,
-            "Mensagem incompreensível", mensagem, Tipo(context.HttpContext, "mensagem-incompreensivel"));
+            "Mensagem incompreensível", DetalheIncompreensivel, Tipo(context.HttpContext, "mensagem-incompreensivel"));
         return new ObjectResult(problema) { StatusCode = problema.Status, ContentTypes = { TipoDeConteudo } };
     }
+
+    /// <summary>
+    /// Corpo do 404 de rota inexistente e do 405, que no Java é o padrão do Spring.
+    /// Exemplo: <c>app.UseStatusCodePages(ApiExceptionHandler.RotaRecusada)</c>.
+    /// </summary>
+    public static Task RotaRecusada(StatusCodeContext context)
+    {
+        var requisicao = context.HttpContext.Request;
+        var status = context.HttpContext.Response.StatusCode;
+        // 404 devolvido por uma action continua sem corpo; fora de /api não há contrato do Java.
+        var deAction = context.HttpContext.GetEndpoint()?.Metadata.GetMetadata<ControllerActionDescriptor>();
+        if (deAction is not null || !requisicao.Path.StartsWithSegments("/api", out var resto)) return Task.CompletedTask;
+
+        var detalhe = status switch
+        {
+            StatusCodes.Status404NotFound => $"No static resource {resto.Value!.TrimStart('/')}.",
+            StatusCodes.Status405MethodNotAllowed => $"Method '{requisicao.Method}' is not supported.",
+            _ => null,
+        };
+        if (detalhe is null) return Task.CompletedTask;
+
+        var problema = PadraoDoSpring(context.HttpContext, status, detalhe);
+        return context.HttpContext.Response.WriteAsJsonAsync(problema, options: null, TipoDeConteudo);
+    }
+
+    private static ProblemDetails PadraoDoSpring(HttpContext context, int status, string detalhe) => new()
+    {
+        Type = "about:blank",
+        Title = ReasonPhrases.GetReasonPhrase(status),
+        Status = status,
+        Detail = detalhe,
+        Instance = context.Request.PathBase.Add(context.Request.Path).Value,
+    };
 
     private static ProblemDetails ErrosDeCalculo(HttpContext context, ErrosCalculoException excecao)
     {
@@ -51,14 +83,8 @@ public class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : IExcepti
         return problema;
     }
 
-    private static ProblemDetails RequisicaoRecusada(HttpContext context, ResponseStatusException excecao) => new()
-    {
-        Type = "about:blank",
-        Title = "Bad Request",
-        Status = StatusCodes.Status400BadRequest,
-        Detail = excecao.Message,
-        Instance = context.Request.PathBase.Add(context.Request.Path).Value,
-    };
+    private static ProblemDetails RequisicaoRecusada(HttpContext context, ResponseStatusException excecao) =>
+        PadraoDoSpring(context, StatusCodes.Status400BadRequest, excecao.Message);
 
     private static ProblemDetails ErroDeParametro(
         HttpContext context, string nome, string detalhe, string titulo, string caminho)

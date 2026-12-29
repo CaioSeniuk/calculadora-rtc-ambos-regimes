@@ -24,7 +24,28 @@ código, nos testes e, para as entradas e rotas abaixo, contra a API publicada.
 | `"true"` ou `1` em campo booleano (`impedimentoSublimite`) | 400, mensagem incompreensível | tende a aceitar |
 | Corpo acima de cerca de 30 MB | recusado pelo limite padrão do servidor | não achei limite configurado |
 
-O texto em `detail` dos erros 400 vem da biblioteca JSON de cada lado e, portanto, é diferente.
+No 400 de corpo ilegível, o `detail` do Java é o texto do parser, e o do port é uma mensagem fixa, para não expor
+nomes de classes internas.
+
+## Contrato OpenAPI
+
+Comparado com o documento gerado pelo Java em execução ([openapi-original.json](openapi-original.json)). O documento
+do port segue esse contrato, salvo nos pontos abaixo, em que o do Java não descreve o que a API responde:
+
+| Documento do Java | Documento do port |
+|---|---|
+| valores decimais das respostas como `number` | `string`, como trafegam nos dois lados |
+| 400 de `/atividades` e de `/atividades/{codigo}` com o schema de sucesso | `application/problem+json` com `ProblemDetail` |
+| 404 de `/atividades/{codigo}` e de `/erros` com o schema de sucesso | sem corpo, como respondem os dois lados |
+| `type: null` junto do `$ref` nos campos anuláveis que apontam para outro schema, o que não aceita valor algum | `oneOf` entre `null` e o `$ref` |
+| `GET /versao/status` e `VersaoOfflineDomain` | ausentes: a rota não foi portada |
+
+A versão em `/api/versao` é a do port (`0.1.0`), não a do Java (`1.0.2`). O documento é OpenAPI `3.1.1`, a versão
+que o gerador do .NET emite; o do Java é `3.1.0`.
+
+Com um `Content-Type` não aceito, o port responde 415 sem corpo. O Java provavelmente responde em `problem+json`,
+como no 404 e no 405: o handler dele estende `ResponseEntityExceptionHandler`. Isso foi deduzido do código, não
+observado em execução.
 
 ## Não portado
 

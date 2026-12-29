@@ -1,6 +1,7 @@
 using System.Globalization;
 using CalculadoraRtc.Api.AtividadeSimples.Dto;
 using CalculadoraRtc.Api.AtividadeSimples.Service;
+using CalculadoraRtc.Api.Config;
 using CalculadoraRtc.Api.Shared.ExceptionHandler;
 using CalculadoraRtc.Api.Versao.Service;
 using Microsoft.AspNetCore.Mvc;
@@ -13,7 +14,14 @@ namespace CalculadoraRtc.Api.AtividadeSimples.Controller;
 public class AtividadeSimplesController(AtividadeSimplesService service, VersaoAplicacaoService versao) : ControllerBase
 {
     [HttpGet]
-    public List<AtividadeSimplesDomain> ListarAtividades(string? data, string? tpDoc, string? cClassTrib)
+    [ListaNaConsulta("anexos", DescricoesDeAtividades.Anexos, Exemplo = "I,II")]
+    public List<AtividadeSimplesDomain> ListarAtividades(
+        [ParametroDoContrato(DescricoesDeAtividades.Data, Obrigatorio = true, Formato = "date", Exemplo = "2026-01-01")]
+        string? data,
+        [ParametroDoContrato(DescricoesDeAtividades.TpDocDaLista, Exemplo = 55)]
+        string? tpDoc,
+        [ParametroDoContrato(DescricoesDeAtividades.CClassTribDaLista, Exemplo = "000001")]
+        string? cClassTrib)
     {
         var dataReferencia = LerData(data);
         var atividades = service.Listar(new FiltroAtividades(dataReferencia, LerAnexos(), tpDoc, cClassTrib));
@@ -23,7 +31,14 @@ public class AtividadeSimplesController(AtividadeSimplesService service, VersaoA
 
     [HttpGet("{codigo}")]
     public ActionResult<AtividadeSimplesDomain> BuscarAtividade(
-        string codigo, string? data, string? tpDoc, string? cClassTrib)
+        [ParametroDoContrato(DescricoesDeAtividades.Codigo, Exemplo = "09")]
+        string codigo,
+        [ParametroDoContrato(DescricoesDeAtividades.Data, Obrigatorio = true, Formato = "date", Exemplo = "2026-01-01")]
+        string? data,
+        [ParametroDoContrato(DescricoesDeAtividades.TpDoc, Exemplo = 55)]
+        string? tpDoc,
+        [ParametroDoContrato(DescricoesDeAtividades.CClassTrib, Exemplo = "000001")]
+        string? cClassTrib)
     {
         var filtro = new FiltroAtividades(LerData(data), TpDoc: tpDoc, CClassTrib: cClassTrib);
         var atividade = service.BuscarPorCodigo(codigo, filtro);

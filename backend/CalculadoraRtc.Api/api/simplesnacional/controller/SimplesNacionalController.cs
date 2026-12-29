@@ -1,3 +1,4 @@
+using CalculadoraRtc.Api.Config;
 using CalculadoraRtc.Api.Shared.ExceptionHandler;
 using CalculadoraRtc.Api.SimplesNacional.ExceptionHandler.Dto;
 using CalculadoraRtc.Api.SimplesNacional.Model.Input;
@@ -40,7 +41,8 @@ public class SimplesNacionalController(
     private string BaseUrl() => $"{Request.Scheme}://{Request.Host.Host}";
 
     [HttpGet("erros")]
-    public ActionResult<ErroDescricaoSimples> BuscarErro(string? codigo)
+    public ActionResult<ErroDescricaoSimples> BuscarErro(
+        [ParametroDoContrato("Código do erro (ex: VSN-001)", Obrigatorio = true)] string? codigo)
     {
         // "codigo=" vazio está presente (404 no Java), mas chega aqui como nulo.
         if (!Request.Query.ContainsKey("codigo"))

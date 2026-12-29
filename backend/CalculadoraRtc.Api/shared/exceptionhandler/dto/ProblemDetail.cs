@@ -9,5 +9,6 @@ public record ProblemDetail
     public int Status { get; init; }
     public string? Detail { get; init; }
     public Uri? Instance { get; init; }
-    public IDictionary<string, object>? Properties { get; init; }
+    public DateTimeOffset? Timestamp { get; init; }
+    public IReadOnlyList<ErroDetalhe>? Errors { get; init; }
 }

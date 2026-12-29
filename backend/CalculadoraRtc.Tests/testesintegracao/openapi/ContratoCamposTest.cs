@@ -30,10 +30,11 @@ public class ContratoCamposTest(ContratoOpenApi contrato) : IClassFixture<Contra
         .Select(schema => $"{schema.Key} = {schema.Value["description"]}")
         .Order(StringComparer.Ordinal);
 
-    // Só os schemas do Java; o ProblemDetail não tem descrições nem exemplos a comparar.
+    // Só os schemas do Java. O ProblemDetail entra porque lá não tem descrição nem exemplo: um comentário XML
+    // novo no port vazaria para o documento sem nenhum outro teste acusar.
     private IEnumerable<(string Key, JsonNode Value)> SchemasDoJava(JsonObject documento) =>
         ContratoOpenApi.Schemas(contrato.Java)
             .Select(schema => schema.Key)
-            .Except([ContratoOpenApi.SchemaNaoPortado, "ProblemDetail"])
+            .Except([ContratoOpenApi.SchemaNaoPortado])
             .Select(nome => (nome, ContratoOpenApi.Schemas(documento)[nome]!));
 }

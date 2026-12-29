@@ -58,8 +58,8 @@ O que o port faz de forma diferente do Java está em [docs/diferencas-para-a-rec
 
 | Método | Caminho | O que faz |
 |---|---|---|
-| `POST` | `/api/calculadora/observabilidade/simples-nacional` | cálculo com as alíquotas informadas |
-| `POST` | `/api/calculadora/observabilidade/simples-nacional/nao-assistido` | cálculo a partir da atividade, sem informar alíquotas |
+| `POST` | `/api/calculadora/observabilidade/simples-nacional` | **obsoleto**, use o `/nao-assistido`: cálculo com as alíquotas informadas em cada item |
+| `POST` | `/api/calculadora/observabilidade/simples-nacional/nao-assistido` | cálculo a partir da atividade; exige `aliquotasEfetivas`, salvo no regime `SOMENTE_RECEITA` |
 | `GET` | `/api/calculadora/observabilidade/simples-nacional/erros` | consulta dos códigos de erro |
 | `GET` | `/api/calculadora/simples-nacional/atividades` e `/{codigo}` | catálogo de atividades |
 | `GET` | `/api/versao` | versão da aplicação e do banco |

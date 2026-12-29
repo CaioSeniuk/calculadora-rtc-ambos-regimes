@@ -11,7 +11,18 @@ public class ContratoSchemasTest(ContratoOpenApi contrato) : IClassFixture<Contr
 
     [Fact]
     public void DeveDeclararOsSchemasComoOJava() =>
-        Assert.Equal(Formas(contrato.Java, Corrigir), Formas(contrato.Port, no => no));
+        Assert.Equal(Formas(ComErroComoTrafega(contrato.Java), Corrigir), Formas(contrato.Port, no => no));
+
+    // O Java declara "properties", que não trafega: errors e timestamp saem na raiz do corpo.
+    private static JsonObject ComErroComoTrafega(JsonObject java)
+    {
+        var copia = java.DeepClone().AsObject();
+        var campos = ContratoOpenApi.Schemas(copia)["ProblemDetail"]!["properties"]!.AsObject();
+        campos.Remove("properties");
+        campos["errors"] = JsonNode.Parse("""{"type":"array","items":{"$ref":"#/components/schemas/ErroDetalhe"}}""");
+        campos["timestamp"] = JsonNode.Parse("""{"type":"string","format":"date-time"}""");
+        return copia;
+    }
 
     private static IEnumerable<string> Nomes(JsonObject documento) => ContratoOpenApi.Schemas(documento)
         .Select(schema => schema.Key)

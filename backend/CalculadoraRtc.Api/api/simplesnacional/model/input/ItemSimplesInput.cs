@@ -8,7 +8,7 @@ public record ItemSimplesInput
     /// <example>1</example>
     public int? Numero { get; init; }
 
-    /// <summary>Código oficial de Atividade do Simples Nacional (2 caracteres, com zero à esquerda; NT 2026.005), validado contra o catálogo de atividades vigente na data. A restrição de documento é POR ATIVIDADE: atividade sem vínculo na associativa de tipos de DFE é admissível em qualquer tpDoc suportado; com vínculos, somente nos tpDoc vinculados. Ausente, desconhecido, fora de vigência ou inadmissível para o tpDoc: o item não é calculado (estado NAO_CALCULADO), sem erro</summary>
+    /// <summary>Código oficial de Atividade do Simples Nacional (2 caracteres, com zero à esquerda; NT 2026.005), validado contra o catálogo de atividades vigente na data. A restrição de documento é POR ATIVIDADE: a atividade só é admissível nos tpDoc com vínculo vigente na associativa de tipos de DFE; sem vínculo vigente, não é admissível em nenhum. Ausente, desconhecido, fora de vigência ou inadmissível para o tpDoc: o item não é calculado (estado NAO_CALCULADO), sem erro</summary>
     /// <example>"01"</example>
     [JsonPropertyName("cAtivSN")]
     public string? CAtivSN { get; init; }

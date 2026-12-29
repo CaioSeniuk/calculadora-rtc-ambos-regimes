@@ -43,6 +43,10 @@ do port segue esse contrato, salvo nos pontos abaixo, em que o do Java não desc
 A versão em `/api/versao` é a do port (`0.1.0`), não a do Java (`1.0.2`). O documento é OpenAPI `3.1.1`, a versão
 que o gerador do .NET emite; o do Java é `3.1.0`.
 
+Com um `Content-Type` não aceito, o port responde 415 sem corpo. O Java provavelmente responde em `problem+json`,
+como no 404 e no 405: o handler dele estende `ResponseEntityExceptionHandler`. Isso foi deduzido do código, não
+observado em execução.
+
 ## Não portado
 
 | O que o Java tem | Situação no port |

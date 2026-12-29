@@ -22,7 +22,7 @@ Além do cálculo, traz uma **interface web interativa** e **banco de dados loca
 | Repositório da Receita | Versão | Commit | Data | O que usamos | Situação do port |
 |---|---|---|---|---|---|
 | [calculadora-rtc-simples-nacional](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional/releases) | 1.0.2 | [`a926d5a`](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional/commit/a926d5a) | 19/11/2026 | código do cálculo | portado: cálculo assistido e não assistido, atividades e versão |
-| [calculadora-rtc-regime-regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/releases) | 1.7.3 | [`0d4b073`](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/commit/0d4b073) | 26/11/2026 | scripts do banco (até a `V0074`) | cálculo ainda não iniciado |
+| [calculadora-rtc-regime-regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/releases) | 1.7.3 | [`0d4b073`](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/commit/0d4b073) | 26/11/2026 | scripts do banco (até a `V0074`) | em andamento ([etapas 1 e 2](docs/arquitetura-regime-regular.md)); ainda sem endpoint |
 
 Ao atualizar para uma versão nova da Receita, atualize esta tabela e a versão do projeto no mesmo PR.
 
@@ -58,11 +58,35 @@ O que o port faz de forma diferente do Java está em [docs/diferencas-para-a-rec
 
 | Método | Caminho | O que faz |
 |---|---|---|
-| `POST` | `/api/calculadora/observabilidade/simples-nacional` | cálculo com as alíquotas informadas |
-| `POST` | `/api/calculadora/observabilidade/simples-nacional/nao-assistido` | cálculo a partir da atividade, sem informar alíquotas |
+| `POST` | `/api/calculadora/observabilidade/simples-nacional` | **obsoleto**, use o `/nao-assistido`: cálculo com as alíquotas informadas em cada item |
+| `POST` | `/api/calculadora/observabilidade/simples-nacional/nao-assistido` | cálculo a partir da atividade; exige `aliquotasEfetivas`, salvo no regime `SOMENTE_RECEITA` |
 | `GET` | `/api/calculadora/observabilidade/simples-nacional/erros` | consulta dos códigos de erro |
 | `GET` | `/api/calculadora/simples-nacional/atividades` e `/{codigo}` | catálogo de atividades |
 | `GET` | `/api/versao` | versão da aplicação e do banco |
+
+## Contrato da API (OpenAPI)
+
+O documento OpenAPI (`/openapi/v1.json`, no ambiente Development) segue o do Java. Há testes que comparam os dois em
+`backend/CalculadoraRtc.Tests/testesintegracao/openapi/`, contra [docs/openapi-original.json](docs/openapi-original.json).
+
+**Mudanças no documento**
+
+- Título `OpenAPI definition` e versão `v0`, como no Java.
+- Operações com as mesmas tags, `operationId`, resumos e descrições.
+- Parâmetros, corpos de requisição, respostas, schemas, campos, enums e exemplos descritos como no contrato do Java.
+- Erros documentados como `application/problem+json`, com o schema `ProblemDetail`.
+
+**Mudanças nas respostas da API**
+
+| Situação | Antes | Agora |
+|---|---|---|
+| Rota inexistente sob `/api` | 404 sem corpo | 404 em `application/problem+json` |
+| Método não suportado | 405 sem corpo | 405 em `application/problem+json` |
+| JSON ilegível (400) | `detail` com o texto do leitor de JSON, que expunha classes internas | `detail` fixo: `Estrutura e/ou dados informados em formato não reconhecido.` |
+
+O 404 de `/atividades/{codigo}` e de `/erros` continua sem corpo, e o 415 (`Content-Type` não aceito) também.
+Os pontos em que o documento do port difere do Java de propósito estão em
+[docs/diferencas-para-a-receita.md](docs/diferencas-para-a-receita.md#contrato-openapi).
 
 ## Como executar
 

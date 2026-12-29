@@ -183,6 +183,15 @@ public partial class SimplesNacionalControllerTest
             .Status(HttpStatusCode.NotFound);
     }
 
+    // O documento OpenAPI declara "codigo" obrigatório: a API precisa recusar a falta dele.
+    [Fact]
+    public async Task DeveRecusarConsultaDeErroSemCodigo()
+    {
+        (await Get("/erros"))
+            .Status(HttpStatusCode.BadRequest)
+            .Valor("errors[0].pointer", "#/codigo");
+    }
+
     [Fact]
     public async Task AliquotaIntegralNaEntrada_eUsadaComTodasAsCasas_eApresentadaCom4()
     {

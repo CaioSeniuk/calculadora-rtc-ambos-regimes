@@ -28,7 +28,8 @@ public static class InjecaoDependencias
         .AddProcessadorSimples()
         .AddOperacaoSimples()
         .AddAtividadesSimples()
-        .AddVersao();
+        .AddVersao()
+        .AddReferenciaRegimeRegular();
 
     private static BancoReferencia AbrirBanco(IServiceProvider provider)
     {
@@ -39,6 +40,19 @@ public static class InjecaoDependencias
                 "gere-o com: dotnet run --project CalculadoraRtc.Api -- gerar-banco");
         return new BancoReferencia(arquivo);
     }
+
+    private static IServiceCollection AddReferenciaRegimeRegular(this IServiceCollection services) => services
+        .AddSingleton<TratamentoTributarioRepository>()
+        .AddSingleton<PercentualReducaoRepository>()
+        .AddSingleton<AliquotaPadraoRepository>()
+        .AddSingleton<AliquotaAdValoremRepository>()
+        .AddSingleton<RedutorCompraGovernamentalRepository>()
+        .AddSingleton<TratamentoTributarioService>()
+        .AddSingleton<PercentualReducaoService>()
+        .AddSingleton<AliquotaReferenciaService>()
+        .AddSingleton<AliquotaPadraoService>()
+        .AddSingleton<AliquotaAdValoremServicoService>()
+        .AddSingleton<RedutorCompraGovernamentalService>();
 
     private static IServiceCollection AddParametrizacaoSimples(this IServiceCollection services) => services
         .AddSingleton<TipoDfeCalculoSimplesRepository>()

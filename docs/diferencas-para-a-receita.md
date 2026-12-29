@@ -24,7 +24,30 @@ código, nos testes e, para as entradas e rotas abaixo, contra a API publicada.
 | `"true"` ou `1` em campo booleano (`impedimentoSublimite`) | 400, mensagem incompreensível | tende a aceitar |
 | Corpo acima de cerca de 30 MB | recusado pelo limite padrão do servidor | não achei limite configurado |
 
-O texto em `detail` dos erros 400 vem da biblioteca JSON de cada lado e, portanto, é diferente.
+No 400 de corpo ilegível, o `detail` do Java é o texto do parser, e o do port é uma mensagem fixa, para não expor
+nomes de classes internas.
+
+## Contrato OpenAPI
+
+Comparado com o documento gerado pelo Java em execução ([openapi-original.json](openapi-original.json)). O documento
+do port segue esse contrato, salvo nos pontos abaixo, em que o do Java não descreve o que a API responde:
+
+| Documento do Java | Documento do port |
+|---|---|
+| valores decimais das respostas como `number` | `string`, como trafegam nos dois lados |
+| 400 de `/atividades` e de `/atividades/{codigo}` com o schema de sucesso | `application/problem+json` com `ProblemDetail` |
+| 404 de `/atividades/{codigo}` e de `/erros` com o schema de sucesso | sem corpo, como respondem os dois lados |
+| `type: null` junto do `$ref` nos campos anuláveis que apontam para outro schema, o que não aceita valor algum | `oneOf` entre `null` e o `$ref` |
+| `ProblemDetail` com um objeto `properties`, que não trafega | `errors` e `timestamp` na raiz, como chegam nas respostas |
+| `GET /versao/status` e `VersaoOfflineDomain` | ausentes: a rota não foi portada |
+| atividade sem vínculo com tipo de DFE é admissível em qualquer `tpDoc` | não é admissível em nenhum: o item sai `NAO_CALCULADO`, como manda o script `V0050` |
+
+A versão em `/api/versao` é a do port (`0.1.0`), não a do Java (`1.0.2`). O documento é OpenAPI `3.1.1`, a versão
+que o gerador do .NET emite; o do Java é `3.1.0`.
+
+Com um `Content-Type` não aceito, o port responde 415 sem corpo. O Java provavelmente responde em `problem+json`,
+como no 404 e no 405: o handler dele estende `ResponseEntityExceptionHandler`. Isso foi deduzido do código, não
+observado em execução.
 
 ## Não portado
 
@@ -49,3 +72,12 @@ O texto em `detail` dos erros 400 vem da biblioteca JSON de cada lado e, portant
 | Banco de referência | recebido pronto | gerado dos scripts SQL do [regime regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular) 1.7.3, copiados em `backend/flyway` | o banco não foi comparado com o da Receita |
 | Acesso ao banco | JPA/Hibernate | SQL direto, somente leitura | não esperado |
 | HTTPS | não achei redirecionamento | redireciona para HTTPS quando há porta HTTPS configurada | só nesse caso |
+
+## Regime Regular
+
+Referência: versão 1.7.3, commit `0d4b073`. Por enquanto só o avaliador e os dados de referência.
+
+| Ponto | Java | .NET | Efeito |
+|---|---|---|---|
+| Avaliador de expressões | JEXL | parser próprio com `+ - * /`, parênteses, números e variáveis | uma fórmula nova com outro operador falha; há teste com todas as do banco |
+| Número escrito na fórmula | `1.00` vira `double` (`1.0`) | mantém as casas (`1.00`) | mesmo valor, escala diferente antes do arredondamento |

@@ -10,8 +10,21 @@ public sealed class ContratoOpenApi : IAsyncLifetime
 {
     private readonly ApiSemSonda _api = new();
 
-    public JsonObject Java { get; } = Ler(File.ReadAllText(
-        Path.Combine(RaizDoBackend.Caminho(), "..", "docs", "openapi-original.json")));
+    // Textos do Java que contradizem o cálculo: no script V0050 e em ResolucaoAtividadeItemSimples a associativa
+    // de tipos de DFE é uma lista fechada. Ver docs/diferencas-para-a-receita.md.
+    private const string Admissibilidade = "a atividade só é admissível nos tpDoc com vínculo vigente na " +
+        "associativa de tipos de DFE; sem vínculo vigente, não é admissível em nenhum";
+
+    private static readonly string[] TextosErradosDoJava =
+    [
+        "atividade sem vínculo na associativa de tipos de DFE é admissível em qualquer tpDoc suportado pelo " +
+            "cálculo; atividade com vínculos, somente nos tpDoc vinculados",
+        "atividade sem vínculo na associativa de tipos de DFE é admissível em qualquer tpDoc suportado; com " +
+            "vínculos, somente nos tpDoc vinculados",
+    ];
+
+    public JsonObject Java { get; } = Ler(Corrigir(File.ReadAllText(
+        Path.Combine(RaizDoBackend.Caminho(), "..", "docs", "openapi-original.json"))));
 
     public JsonObject Port { get; private set; } = [];
 
@@ -51,6 +64,13 @@ public sealed class ContratoOpenApi : IAsyncLifetime
     };
 
     private static JsonObject Ler(string json) => JsonNode.Parse(json)!.AsObject();
+
+    // Falha se o trecho sumir do documento do Java, para a correção não ficar sobrando sem ninguém notar.
+    private static string Corrigir(string documento) => TextosErradosDoJava.Aggregate(documento, (texto, errado) =>
+        texto.Contains(errado, StringComparison.Ordinal)
+            ? texto.Replace(errado, Admissibilidade, StringComparison.Ordinal)
+            : throw new InvalidOperationException(
+                $"Trecho '{errado}' não encontrado; esperado no texto de docs/openapi-original.json."));
 
     // O contrato é o da API publicada: as rotas de sonda só existem nos testes.
     private sealed class ApiSemSonda : ApiComBanco

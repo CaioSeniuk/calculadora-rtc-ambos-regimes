@@ -39,6 +39,7 @@ do port segue esse contrato, salvo nos pontos abaixo, em que o do Java não desc
 | 404 de `/atividades/{codigo}` e de `/erros` com o schema de sucesso | sem corpo, como respondem os dois lados |
 | `type: null` junto do `$ref` nos campos anuláveis que apontam para outro schema, o que não aceita valor algum | `oneOf` entre `null` e o `$ref` |
 | `GET /versao/status` e `VersaoOfflineDomain` | ausentes: a rota não foi portada |
+| atividade sem vínculo com tipo de DFE é admissível em qualquer `tpDoc` | não é admissível em nenhum: o item sai `NAO_CALCULADO`, como manda o script `V0050` |
 
 A versão em `/api/versao` é a do port (`0.1.0`), não a do Java (`1.0.2`). O documento é OpenAPI `3.1.1`, a versão
 que o gerador do .NET emite; o do Java é `3.1.0`.

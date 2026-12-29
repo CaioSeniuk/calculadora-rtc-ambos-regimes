@@ -18,9 +18,9 @@ internal static class DescricoesSimplesNacional
         "comportamento do cálculo é parametrizado em banco de dados, sempre pela vigência da data do fato " +
         "gerador: os tipos de documento suportados, o efeito de cada tipo de receita bruta, a matriz de " +
         "regime de apuração e o fator de transição de compra governamental. O cAtivSN é validado contra o " +
-        "catálogo de atividades, com restrição de documento POR ATIVIDADE: atividade sem vínculo na " +
-        "associativa de tipos de DFE é admissível em qualquer tpDoc suportado pelo cálculo; atividade com " +
-        "vínculos, somente nos tpDoc vinculados — cAtivSN inadmissível leva ao estado NAO_CALCULADO, sem " +
+        "catálogo de atividades, com restrição de documento POR ATIVIDADE: a atividade só é admissível nos " +
+        "tpDoc com vínculo vigente na associativa de tipos de DFE; sem vínculo vigente, não é admissível em " +
+        "nenhum — cAtivSN inadmissível leva ao estado NAO_CALCULADO, sem " +
         "erro. Antes de qualquer outra validação do item, verifica-se (primeira consulta de banco) se o " +
         "cClassTrib está vinculado, na data, a tratamento tributário ainda não implementado na Calculadora " +
         "(indicador de ajuste): nesse caso o item sai com o estado NAO_IMPLEMENTADO e o erro VSN-027, sem " +

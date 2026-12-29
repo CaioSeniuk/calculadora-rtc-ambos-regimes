@@ -8,5 +8,6 @@ public static class OpenApiConfig
             .DocumentarSchemas()
             .DocumentarAnulaveis()
             .DocumentarParametros()
+            .DocumentarRequisicoes()
             .DocumentarOperacoes());
 }

@@ -9,6 +9,9 @@ public class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : IExcepti
 {
     private const string TipoDeConteudo = "application/problem+json";
 
+    // O texto do parser expõe nomes de classes internas, então a resposta leva uma mensagem fixa.
+    private const string DetalheIncompreensivel = "Estrutura e/ou dados informados em formato não reconhecido.";
+
     public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken cancellationToken)
     {
         var problema = exception switch
@@ -31,14 +34,8 @@ public class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : IExcepti
     /// </summary>
     public static IActionResult MensagemIncompreensivel(ActionContext context)
     {
-        // Chave "" ou "$..." é erro de leitura do JSON; as demais são consequência dele.
-        var mensagem = context.ModelState
-            .OrderByDescending(item => item.Key.Length == 0 || item.Key.StartsWith('$'))
-            .SelectMany(item => item.Value!.Errors)
-            .Select(erro => erro.ErrorMessage)
-            .FirstOrDefault();
         var problema = Problema(context.HttpContext, StatusCodes.Status400BadRequest,
-            "Mensagem incompreensível", mensagem, Tipo(context.HttpContext, "mensagem-incompreensivel"));
+            "Mensagem incompreensível", DetalheIncompreensivel, Tipo(context.HttpContext, "mensagem-incompreensivel"));
         return new ObjectResult(problema) { StatusCode = problema.Status, ContentTypes = { TipoDeConteudo } };
     }
 

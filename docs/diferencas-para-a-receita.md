@@ -24,7 +24,8 @@ código, nos testes e, para as entradas e rotas abaixo, contra a API publicada.
 | `"true"` ou `1` em campo booleano (`impedimentoSublimite`) | 400, mensagem incompreensível | tende a aceitar |
 | Corpo acima de cerca de 30 MB | recusado pelo limite padrão do servidor | não achei limite configurado |
 
-O texto em `detail` dos erros 400 vem da biblioteca JSON de cada lado e, portanto, é diferente.
+No 400 de corpo ilegível, o `detail` do Java é o texto do parser, e o do port é uma mensagem fixa, para não expor
+nomes de classes internas.
 
 ## Contrato OpenAPI
 

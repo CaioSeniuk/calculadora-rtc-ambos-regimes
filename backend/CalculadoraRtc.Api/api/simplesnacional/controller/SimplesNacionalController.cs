@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using CalculadoraRtc.Api.Config;
 using CalculadoraRtc.Api.Shared.ExceptionHandler;
 using CalculadoraRtc.Api.SimplesNacional.ExceptionHandler.Dto;
@@ -10,6 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace CalculadoraRtc.Api.SimplesNacional.Controller;
 
 [ApiController]
+[ProducesErrorResponseType(typeof(void))]
 [Route("calculadora/observabilidade/simples-nacional")]
 public class SimplesNacionalController(
     SimplesNacionalObservabilidadeService observabilidadeService,
@@ -21,7 +23,13 @@ public class SimplesNacionalController(
     [Consumes("application/json")]
     [Obsolete("Use POST calculadora/observabilidade/simples-nacional/nao-assistido.")]
     [EndpointDescription("Contrato 2.x, obsoleto: integrações novas devem usar /nao-assistido.")]
-    public ActionResult<ObservabilidadeSimplesDomain> Calcular(OperacaoSimplesInput operacao)
+    [ProducesResponseType<ObservabilidadeSimplesDomain>(StatusCodes.Status200OK, "application/json",
+        Description = RespostasDoSimples.Processado)]
+    [RespostaDeErro(StatusCodes.Status400BadRequest, RespostasDoSimples.FormatoNaoReconhecido)]
+    [RespostaDeErro(StatusCodes.Status422UnprocessableEntity, RespostasDoSimples.ValidacaoGlobal)]
+    [RespostaDeErro(StatusCodes.Status500InternalServerError, RespostasDoSimples.ErroInterno)]
+    public ActionResult<ObservabilidadeSimplesDomain> Calcular(
+        [Description(RespostasDoSimples.Operacao)] OperacaoSimplesInput operacao)
     {
         var resultado = observabilidadeService.ProcessarOperacao(operacao, BaseUrl());
         versaoAplicacaoService.AdicionarHeaders(Response.Headers);
@@ -30,7 +38,17 @@ public class SimplesNacionalController(
 
     [HttpPost("nao-assistido")]
     [Consumes("application/json")]
-    public ActionResult<ObservabilidadeSimplesDomain> CalcularNaoAssistido(OperacaoSimplesNaoAssistidaInput operacao)
+    [ProducesResponseType<ObservabilidadeSimplesDomain>(StatusCodes.Status200OK, "application/json",
+        Description = RespostasDoSimples.Processado)]
+    [RespostaDeErro(StatusCodes.Status400BadRequest, RespostasDoSimples.FormatoNaoReconhecido)]
+    [RespostaDeErro(StatusCodes.Status422UnprocessableEntity, RespostasDoSimples.ValidacaoGlobalNaoAssistida)]
+    [RespostaDeErro(StatusCodes.Status500InternalServerError, RespostasDoSimples.ErroInterno)]
+    [ExemploDeCorpo("NFS-e — construção civil com isenção municipal", "Regra 7 (tpBM 1): par sem redistribuição; alíquota de 2 casas",
+        ExemplosDoNaoAssistido.NotaDeServico)]
+    [ExemploDeCorpo("NF-e — CRT 1", "Anexo I, par único",
+        ExemplosDoNaoAssistido.NotaFiscal)]
+    public ActionResult<ObservabilidadeSimplesDomain> CalcularNaoAssistido(
+        [Description(RespostasDoSimples.OperacaoNaoAssistida)] OperacaoSimplesNaoAssistidaInput operacao)
     {
         var resultado = unificadoService.Processar(operacao, BaseUrl());
         versaoAplicacaoService.AdicionarHeaders(Response.Headers);
@@ -41,6 +59,9 @@ public class SimplesNacionalController(
     private string BaseUrl() => $"{Request.Scheme}://{Request.Host.Host}";
 
     [HttpGet("erros")]
+    [ProducesResponseType<ErroDescricaoSimples>(StatusCodes.Status200OK, "application/json",
+        Description = RespostasDoSimples.ErroEncontrado)]
+    [ProducesResponseType(StatusCodes.Status404NotFound, Description = RespostasDoSimples.ErroNaoEncontrado)]
     public ActionResult<ErroDescricaoSimples> BuscarErro(
         [ParametroDoContrato("Código do erro (ex: VSN-001)", Obrigatorio = true)] string? codigo)
     {

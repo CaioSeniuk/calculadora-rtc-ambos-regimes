@@ -81,6 +81,9 @@ public static class OpenApiSchemas
     {
         // o contrato do Java não declara campo obrigatório em schema nenhum
         schema.Required = null;
+        // o gerador omite o additionalProperties livre dos membros de extensão do erro
+        if (tipo == typeof(IDictionary<string, object>))
+            schema.AdditionalProperties = new OpenApiSchema();
         // a resposta não leva o discriminador "$type" que o gerador anuncia
         if (tipo == typeof(ResolucaoAliquotasDomain) && schema.AnyOf is not null)
         {

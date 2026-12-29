@@ -17,4 +17,14 @@ internal static class DescricoesDeAtividades
         "Código de classificação tributária (cClassTrib, 6 dígitos). Opcional; inexistente ou fora de vigência na data (no grupo da CBS) = 400.";
     public const string CClassTribDaLista =
         "Código de classificação tributária (cClassTrib, 6 dígitos) escolhido pelo consumidor. Opcional; ausente = compatibilidade não avaliada. O tpRBSN do código é resolvido como no cálculo: restrito ao grupo da CBS (tributo 2) e pela vigência da data. Código inexistente ou fora de vigência = 400 (o filtro nunca é ignorado silenciosamente).";
+    public const string ListaVigente =
+        "Lista de atividades vigentes na data";
+    public const string ConsultaDaListaInvalida =
+        "Data de referência ausente ou inválida, anexo fora do domínio I..V, tpDoc mal-formado/inexistente na TIPO_DFE, ou cClassTrib inexistente/fora de vigência na data (no grupo da CBS)";
+    public const string Encontrada =
+        "Atividade encontrada";
+    public const string ConsultaInvalida =
+        "Data de referência ausente ou inválida, tpDoc mal-formado/inexistente na TIPO_DFE, ou cClassTrib inexistente/fora de vigência na data (no grupo da CBS)";
+    public const string NaoEncontrada =
+        "Atividade não encontrada";
 }

@@ -80,7 +80,8 @@ public class ApiHttpTest(ApiComBanco api) : IClassFixture<ApiComBanco>
         Assert.Equal("Mensagem incompreensível", corpo.GetProperty("title").GetString());
         Assert.Equal("/api/sonda", corpo.GetProperty("instance").GetString());
         Assert.EndsWith("Z", corpo.GetProperty("timestamp").GetString());
-        Assert.NotEqual("", corpo.GetProperty("detail").GetString());
+        Assert.Equal("Estrutura e/ou dados informados em formato não reconhecido.",
+            corpo.GetProperty("detail").GetString());
         Assert.False(corpo.TryGetProperty("traceId", out _));
         Assert.False(corpo.TryGetProperty("errors", out _));
     }

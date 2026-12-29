@@ -5,8 +5,8 @@ namespace CalculadoraRtc.Tests.TestesIntegracao.OpenApi;
 // Descrições e exemplos ficam fora: aqui se compara só a forma dos schemas.
 public class ContratoSchemasTest(ContratoOpenApi contrato) : IClassFixture<ContratoOpenApi>
 {
-    // Não portado, como a rota que o usa; o ProblemDetail entra com as respostas de erro.
-    private static readonly string[] ForaDaComparacao = ["VersaoOfflineDomain", "ProblemDetail"];
+    // Não portado, como a rota que o usa.
+    private static readonly string[] ForaDaComparacao = ["VersaoOfflineDomain"];
 
     [Fact]
     public void DeveTerOsMesmosSchemasDoJava() =>

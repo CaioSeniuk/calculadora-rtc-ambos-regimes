@@ -11,6 +11,8 @@ public class VersaoController(VersaoService versaoService, VersaoAplicacaoServic
 {
     [HttpGet]
     [Produces("application/json")]
+    [ProducesResponseType<VersaoDomain>(StatusCodes.Status200OK, "application/json",
+        Description = "Informações de versão da instalação")]
     public VersaoDomain GetVersao()
     {
         versaoAplicacaoService.AdicionarHeaders(Response.Headers);

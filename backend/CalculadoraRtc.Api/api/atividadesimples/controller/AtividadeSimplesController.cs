@@ -10,10 +10,14 @@ namespace CalculadoraRtc.Api.AtividadeSimples.Controller;
 
 // Os parâmetros chegam como texto: o binder aceitaria 01/01/2027 e confundiria anexos= com ausente.
 [ApiController]
+[ProducesErrorResponseType(typeof(void))]
 [Route("calculadora/simples-nacional/atividades")]
 public class AtividadeSimplesController(AtividadeSimplesService service, VersaoAplicacaoService versao) : ControllerBase
 {
     [HttpGet]
+    [ProducesResponseType<List<AtividadeSimplesDomain>>(StatusCodes.Status200OK, "application/json",
+        Description = DescricoesDeAtividades.ListaVigente)]
+    [RespostaDeErro(StatusCodes.Status400BadRequest, DescricoesDeAtividades.ConsultaDaListaInvalida)]
     [ListaNaConsulta("anexos", DescricoesDeAtividades.Anexos, Exemplo = "I,II")]
     public List<AtividadeSimplesDomain> ListarAtividades(
         [ParametroDoContrato(DescricoesDeAtividades.Data, Obrigatorio = true, Formato = "date", Exemplo = "2026-01-01")]
@@ -30,6 +34,10 @@ public class AtividadeSimplesController(AtividadeSimplesService service, VersaoA
     }
 
     [HttpGet("{codigo}")]
+    [ProducesResponseType<AtividadeSimplesDomain>(StatusCodes.Status200OK, "application/json",
+        Description = DescricoesDeAtividades.Encontrada)]
+    [RespostaDeErro(StatusCodes.Status400BadRequest, DescricoesDeAtividades.ConsultaInvalida)]
+    [ProducesResponseType(StatusCodes.Status404NotFound, Description = DescricoesDeAtividades.NaoEncontrada)]
     public ActionResult<AtividadeSimplesDomain> BuscarAtividade(
         [ParametroDoContrato(DescricoesDeAtividades.Codigo, Exemplo = "09")]
         string codigo,

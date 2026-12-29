@@ -42,7 +42,10 @@ public static class OpenApiCampos
     {
         if (campo.Examples is not [var exemplo, ..]) return;
 
+        // Obsoleto no .NET, mas é o campo que o contrato do Java publica.
+#pragma warning disable CS0618
         campo.Example = exemplo;
+#pragma warning restore CS0618
         campo.Examples = null;
     }
 }

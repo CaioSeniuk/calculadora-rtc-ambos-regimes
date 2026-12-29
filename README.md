@@ -64,6 +64,30 @@ O que o port faz de forma diferente do Java está em [docs/diferencas-para-a-rec
 | `GET` | `/api/calculadora/simples-nacional/atividades` e `/{codigo}` | catálogo de atividades |
 | `GET` | `/api/versao` | versão da aplicação e do banco |
 
+## Contrato da API (OpenAPI)
+
+O documento OpenAPI (`/openapi/v1.json`, no ambiente Development) segue o do Java. Há testes que comparam os dois em
+`backend/CalculadoraRtc.Tests/testesintegracao/openapi/`, contra [docs/openapi-original.json](docs/openapi-original.json).
+
+**Mudanças no documento**
+
+- Título `OpenAPI definition` e versão `v0`, como no Java.
+- Operações com as mesmas tags, `operationId`, resumos e descrições.
+- Parâmetros, corpos de requisição, respostas, schemas, campos, enums e exemplos descritos como no contrato do Java.
+- Erros documentados como `application/problem+json`, com o schema `ProblemDetail`.
+
+**Mudanças nas respostas da API**
+
+| Situação | Antes | Agora |
+|---|---|---|
+| Rota inexistente sob `/api` | 404 sem corpo | 404 em `application/problem+json` |
+| Método não suportado | 405 sem corpo | 405 em `application/problem+json` |
+| JSON ilegível (400) | `detail` com o texto do leitor de JSON, que expunha classes internas | `detail` fixo: `Estrutura e/ou dados informados em formato não reconhecido.` |
+
+O 404 de `/atividades/{codigo}` e de `/erros` continua sem corpo, e o 415 (`Content-Type` não aceito) também.
+Os pontos em que o documento do port difere do Java de propósito estão em
+[docs/diferencas-para-a-receita.md](docs/diferencas-para-a-receita.md#contrato-openapi).
+
 ## Como executar
 
 Pré-requisito: [SDK do .NET 10](https://dotnet.microsoft.com/download).

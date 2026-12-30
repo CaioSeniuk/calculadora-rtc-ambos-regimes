@@ -22,7 +22,7 @@ Além do cálculo, traz uma **interface web interativa** e **banco de dados loca
 | Repositório da Receita | Versão | Commit | Data | O que usamos | Situação do port |
 |---|---|---|---|---|---|
 | [calculadora-rtc-simples-nacional](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional/releases) | 1.0.2 | [`a926d5a`](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional/commit/a926d5a) | 19/11/2026 | código do cálculo | portado: cálculo assistido e não assistido, atividades e versão |
-| [calculadora-rtc-regime-regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/releases) | 1.7.3 | [`0d4b073`](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/commit/0d4b073) | 26/11/2026 | scripts do banco (até a `V0074`) | em andamento ([etapas 1 e 2](docs/arquitetura-regime-regular.md)); ainda sem endpoint |
+| [calculadora-rtc-regime-regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/releases) | 1.7.3 | [`0d4b073`](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/commit/0d4b073) | 26/11/2026 | scripts do banco (até a `V0074`) | em andamento ([etapas 1 a 3](docs/arquitetura-regime-regular.md)); ainda sem endpoint |
 
 Ao atualizar para uma versão nova da Receita, atualize esta tabela e a versão do projeto no mesmo PR.
 
@@ -49,6 +49,11 @@ O que o port faz de forma diferente do Java está em [docs/diferencas-para-a-rec
 .
 ├── backend/
 │   ├── CalculadoraRtc.Api/     # API em .NET
+│   │   ├── api/regimegeral/      # só do Regime Geral (Regular)
+│   │   ├── api/simplesnacional/  # só do Simples Nacional, com atividades e alíquotas
+│   │   ├── api/versao/           # versão da aplicação
+│   │   ├── domain/               # comum aos dois regimes (NCM e NBS)
+│   │   └── shared/               # banco, erros, serialização e decimais
 │   ├── CalculadoraRtc.Tests/   # testes unitários e de integração
 │   └── flyway/                 # scripts que geram o banco de referência
 └── frontend/   # Interface web

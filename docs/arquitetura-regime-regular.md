@@ -6,13 +6,17 @@ Valem as mesmas convenções de [arquitetura-simples-nacional.md](arquitetura-si
 
 ## Etapas
 
+O código fica em `backend/CalculadoraRtc.Api/api/regimegeral/`, separado do Simples Nacional. "Regime geral" e
+"regime regular" são a mesma coisa aqui: o repositório da Receita usa um nome, e o código dela, o outro. Só o que os dois
+usam, como a validação de NCM e NBS, fica em `domain/` e `shared/`.
+
 As etapas seguem as dependências do Java: os serviços de cálculo usam o avaliador e os dados de referência.
 
 | Etapa | Responsabilidade | Classes de origem | Situação |
 |---|---|---|---|
 | 1 | avaliar as expressões de cálculo guardadas no banco | `AvaliadorExpressaoAritmetica` | feita |
 | 2 | dados de referência do cálculo, com vigência | `TratamentoTributarioService`, `PercentualReducaoService`, `AliquotaReferenciaService`, `AliquotaPadraoService`, `AliquotaAdValoremServicoService`, `RedutorCompraGovernamentalService` | feita |
-| 3 | modelos de entrada e saída | `OperacaoInput`, `ItemOperacaoInput`, `model/roc` | |
+| 3 | modelos de entrada e saída | `OperacaoInput`, `ItemOperacaoInput`, `model/roc` | feita |
 | 4 | Imposto Seletivo | `CalculoImpostoSeletivoService` | |
 | 5 | CBS e IBS | `CalculoCbsIbsService`, `VariavelExpressao` | |
 | 6 | orquestração da operação, com UF, município, CST e tipo de DF-e | `CalculadoraService`, `CalculoTributoService`, `ProcessamentoItemService`, `MemoriaCalculoService` | |

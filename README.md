@@ -115,6 +115,17 @@ Para rodar os testes, na pasta `backend/`:
 dotnet test
 ```
 
+O CI também exige 80% de cobertura de linhas e sobe a API publicada para fazer um cálculo. Para repetir as duas
+verificações, na pasta `backend/` e com Python 3.10 ou mais novo (a pasta dos resultados precisa estar vazia):
+
+```bash
+dotnet test --collect:"XPlat Code Coverage" --results-directory /tmp/testes-rtc
+python3 ../.github/scripts/cobertura_minima.py /tmp/testes-rtc 80
+
+dotnet publish CalculadoraRtc.Api -c Release -o /tmp/api-rtc
+python3 ../.github/scripts/api_publicada.py /tmp/api-rtc
+```
+
 ## Licença
 
 Distribuído sob a licença descrita em [LICENSE](LICENSE).

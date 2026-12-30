@@ -1,7 +1,7 @@
 using System.Text.Json;
-using CalculadoraRtc.Api.AliquotaSimples.Model;
 using CalculadoraRtc.Api.Shared.ExceptionHandler.Dto;
 using CalculadoraRtc.Api.Shared.Util;
+using CalculadoraRtc.Api.SimplesNacional.AliquotaSimples.Model;
 using CalculadoraRtc.Api.SimplesNacional.Enumeration;
 using CalculadoraRtc.Api.SimplesNacional.Model.Output;
 

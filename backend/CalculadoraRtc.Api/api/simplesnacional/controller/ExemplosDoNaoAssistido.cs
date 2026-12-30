@@ -29,7 +29,7 @@ internal static class ExemplosDoNaoAssistido
               "numero": 1,
               "cAtivSN": "12",
               "cClassTrib": "000001",
-              "nbs": "114051000",
+              "nbs": "114051200",
               "baseCalculo": "10000.00",
               "tribISSQN": "1",
               "tpRetISSQN": "1",

@@ -19,11 +19,11 @@ public record ItemSimplesUnificadoInput
     public string? CClassTrib { get; init; }
 
     /// <summary>Código da Nomenclatura Brasileira de Serviços. A obrigatoriedade e a validação dependem da classificação tributária e do tipo de documento; não pode ser informado junto com NCM</summary>
-    /// <example>"114051000"</example>
+    /// <example>"114051200"</example>
     public string? Nbs { get; init; }
 
     /// <summary>Código da Nomenclatura Brasileira de Serviços. A obrigatoriedade e a validação dependem da classificação tributária e do tipo de documento; não pode ser informado junto com NCM</summary>
-    /// <example>"114051000"</example>
+    /// <example>"114051200"</example>
     // Alias do Java (@JsonAlias): só de escrita.
     [JsonPropertyName("NBS")]
     public string? NbsMaiusculo { init => Nbs = value; }

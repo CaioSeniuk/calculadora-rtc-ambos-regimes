@@ -1,9 +1,10 @@
-using CalculadoraRtc.Api.AliquotaSimples.Model;
 using CalculadoraRtc.Api.Shared.Util;
+using CalculadoraRtc.Api.SimplesNacional.AliquotaSimples.Model;
 using CalculadoraRtc.Api.SimplesNacional.Collector;
 using CalculadoraRtc.Api.SimplesNacional.Entity;
 using CalculadoraRtc.Api.SimplesNacional.Enumeration;
 using CalculadoraRtc.Api.SimplesNacional.Service;
+
 using Tipo = CalculadoraRtc.Api.SimplesNacional.Enumeration.TipoAliquotaSimplesEnum;
 using Regra = CalculadoraRtc.Api.SimplesNacional.Enumeration.RegraAliquotaSimplesEnum;
 

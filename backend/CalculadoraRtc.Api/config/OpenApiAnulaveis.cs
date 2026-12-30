@@ -1,3 +1,4 @@
+using CalculadoraRtc.Api.SimplesNacional.AtividadeSimples.Dto;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 

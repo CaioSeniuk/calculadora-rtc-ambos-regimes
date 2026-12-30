@@ -1,12 +1,12 @@
-using CalculadoraRtc.Api.Domain.Service.Exceptions;
-using CalculadoraRtc.Api.Domain.Service;
-using CalculadoraRtc.Api.Domain.Repository;
 using CalculadoraRtc.Api.Domain.Enumeration;
-using CalculadoraRtc.Api.AtividadeSimples.Repository;
+using CalculadoraRtc.Api.Domain.Repository;
+using CalculadoraRtc.Api.Domain.Service;
+using CalculadoraRtc.Api.Domain.Service.Exceptions;
 using CalculadoraRtc.Api.Shared.Db;
 using CalculadoraRtc.Api.Shared.Util;
-using CalculadoraRtc.Api.SimplesNacional.Enumeration;
+using CalculadoraRtc.Api.SimplesNacional.AtividadeSimples.Repository;
 using CalculadoraRtc.Api.SimplesNacional.Entity;
+using CalculadoraRtc.Api.SimplesNacional.Enumeration;
 using CalculadoraRtc.Api.SimplesNacional.Repository;
 using CalculadoraRtc.Api.SimplesNacional.Service;
 

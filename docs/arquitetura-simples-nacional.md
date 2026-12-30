@@ -159,18 +159,20 @@ A versão .NET usa o mesmo padrão de diretórios do Java, com os mesmos nomes d
 backend/
 ├── CalculadoraRtc.Api/
 │   ├── api/
-│   │   ├── aliquotasimples/     model, serializer
-│   │   ├── atividadesimples/    controller, dto, entity, repository, service
 │   │   ├── simplesnacional/     adapter, collector, controller, entity, enumeration,
-│   │   │                        exceptionhandler, model, repository, service
+│   │   │   │                    exceptionhandler, model, repository, service, validation
+│   │   │   ├── aliquotasimples/   model, serializer
+│   │   │   └── atividadesimples/  controller, dto, entity, repository, service
+│   │   ├── regimegeral/         ver arquitetura-regime-regular.md
 │   │   └── versao/              controller, dto, entity, repository, service
 │   ├── config/                  cache, cors, security
-│   ├── domain/                  model, repository, service
+│   ├── domain/                  comum aos dois regimes: enumeration, repository, service
 │   └── shared/                  exceptionhandler, serializer, util
 └── CalculadoraRtc.Tests/
-    ├── testesunitarios/         arquitetura, atividadesimples, nomenclatura, shared,
-    │                            simplesnacional, versao
-    └── testesintegracao/        atividadesimples, simplesnacional, versao
+    ├── testesunitarios/         nomenclatura, regimegeral, shared,
+    │                            simplesnacional (com atividadesimples)
+    └── testesintegracao/        openapi, regimegeral,
+                                 simplesnacional (com atividadesimples), versao
 ```
 
 Implementamos **os mesmos testes unitários e de integração** do Java, com os mesmos nomes e valores
@@ -180,7 +182,7 @@ esperados. Cada etapa só termina quando os testes correspondentes passam.
 |---|---|
 | unitários / shared | `Teste_ArredondamentoUtils`, `Teste_ArquiteturaArredondamento`, `Teste_BigDecimal` (só no .NET) |
 | unitários / simplesnacional | `Teste_SimplesNacionalCalculoService`, `Teste_EfeitosPorFamiliaSimples`, `Teste_EscolhaParAliquotasService`, `Teste_SimplesNacionalObservabilidadeService`, `Teste_ItemSimplesJsonAliasTest` |
-| unitários / atividadesimples | `Teste_AtividadeSimplesService`, `Teste_DerivacaoAnexosSimples` |
+| unitários / simplesnacional / atividadesimples | `Teste_AtividadeSimplesService`, `Teste_DerivacaoAnexosSimples` |
 | unitários / nomenclatura | `Teste_NcmNbsAplicavelService_TabelaVerdade`, `Teste_ValidacaoNomenclaturaService` |
 | unitários / versao | `Teste_VersaoOfflineService` |
 | unitários / arquitetura | `Teste_DependenciasNucleo` (apoio: `FontesJava`) |

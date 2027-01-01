@@ -76,9 +76,10 @@ observado em execução.
 
 ## Regime Regular
 
-Referência: versão 1.7.3, commit `0d4b073`. Por enquanto só o avaliador e os dados de referência.
+Referência: versão 1.7.3, commit `0d4b073`. Por enquanto só o avaliador, os dados de referência e o Imposto Seletivo.
 
 | Ponto | Java | .NET | Efeito |
 |---|---|---|---|
 | Avaliador de expressões | JEXL | parser próprio com `+ - * /`, parênteses, números e variáveis | uma fórmula nova com outro operador falha; há teste com todas as do banco |
 | Número escrito na fórmula | `1.00` vira `double` (`1.0`) | mantém as casas (`1.00`) | mesmo valor, escala diferente antes do arredondamento |
+| Variável que o Imposto Seletivo não tem (`redutor`, `aliquotaEfetiva` e outras) | vale zero na fórmula | a fórmula falha | nenhum hoje: as classificações do imposto usam só os tratamentos 1 e 2, que não têm essas variáveis |

@@ -15,6 +15,8 @@ concurrency:
 jobs:
   build-test:
     runs-on: ubuntu-latest
+    # Leva cerca de 1 min; sem limite, um teste travado seguraria o runner por 6 h.
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: backend
@@ -26,8 +28,11 @@ jobs:
       - run: dotnet restore
       - run: dotnet format --verify-no-changes --no-restore
       - run: dotnet build --no-restore -c Release -warnaserror
-      - run: dotnet test --no-build -c Release
+      - run: python3 -m unittest discover -s ../.github/scripts
+      - run: dotnet test --no-build -c Release --collect:"XPlat Code Coverage" --results-directory "$RUNNER_TEMP/testes"
+      - run: python3 ../.github/scripts/cobertura_minima.py "$RUNNER_TEMP/testes" 80
       # A API publicada não sobe sem o banco.
       - run: |
           dotnet publish CalculadoraRtc.Api --no-build -c Release -o "$RUNNER_TEMP/api"
           test -s "$RUNNER_TEMP/api/calculadora/db/calculadora-pro.db"
+      - run: python3 ../.github/scripts/api_publicada.py "$RUNNER_TEMP/api"

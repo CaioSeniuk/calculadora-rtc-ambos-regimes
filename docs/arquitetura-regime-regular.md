@@ -17,7 +17,7 @@ As etapas seguem as dependências do Java: os serviços de cálculo usam o avali
 | 1 | avaliar as expressões de cálculo guardadas no banco | `AvaliadorExpressaoAritmetica` | feita |
 | 2 | dados de referência do cálculo, com vigência | `TratamentoTributarioService`, `PercentualReducaoService`, `AliquotaReferenciaService`, `AliquotaPadraoService`, `AliquotaAdValoremServicoService`, `RedutorCompraGovernamentalService` | feita |
 | 3 | modelos de entrada e saída | `OperacaoInput`, `ItemOperacaoInput`, `model/roc` | feita |
-| 4 | Imposto Seletivo | `CalculoImpostoSeletivoService` | |
+| 4 | Imposto Seletivo: alíquota, incidência e valor por item | `CalculoImpostoSeletivoService`, `AliquotaAdValoremProdutoService`, `AliquotaAdRemProdutoService` e a parte do imposto no `ProcessamentoItemService` | feita |
 | 5 | CBS e IBS | `CalculoCbsIbsService`, `VariavelExpressao` | |
 | 6 | orquestração da operação, com UF, município, CST e tipo de DF-e | `CalculadoraService`, `CalculoTributoService`, `ProcessamentoItemService`, `MemoriaCalculoService` | |
 | 7 | `POST /calculadora` e testes de contrato | `CalculadoraTributoController` | |

@@ -55,6 +55,9 @@ internal static class LeituraBancoReferencia
     // As colunas numéricas são REAL; o texto do SQLite evita passar por double.
     public static BigDecimal Numero(this SqliteDataReader linha, int coluna) => BigDecimal.Parse(linha.GetString(coluna));
 
+    public static BigDecimal? NumeroOpcional(this SqliteDataReader linha, int coluna) =>
+        linha.IsDBNull(coluna) ? null : linha.Numero(coluna);
+
     public static T Codigo<T>(this SqliteDataReader linha, int coluna) where T : struct, Enum =>
         Enum.Parse<T>(linha.GetString(coluna));
 

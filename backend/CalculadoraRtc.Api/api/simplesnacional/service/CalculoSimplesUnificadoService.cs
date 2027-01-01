@@ -1,4 +1,4 @@
-using CalculadoraRtc.Api.AliquotaSimples.Model;
+using CalculadoraRtc.Api.SimplesNacional.AliquotaSimples.Model;
 using CalculadoraRtc.Api.SimplesNacional.Entity;
 using CalculadoraRtc.Api.SimplesNacional.Model.Input;
 using CalculadoraRtc.Api.SimplesNacional.Model.Output;

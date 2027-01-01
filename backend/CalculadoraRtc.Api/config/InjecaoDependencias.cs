@@ -1,9 +1,11 @@
-using CalculadoraRtc.Api.AtividadeSimples.Repository;
-using CalculadoraRtc.Api.AtividadeSimples.Service;
 using CalculadoraRtc.Api.Domain.Repository;
 using CalculadoraRtc.Api.Domain.Service;
+using CalculadoraRtc.Api.RegimeGeral.Repository;
+using CalculadoraRtc.Api.RegimeGeral.Service;
 using CalculadoraRtc.Api.Shared.Db;
 using CalculadoraRtc.Api.SimplesNacional.Adapter;
+using CalculadoraRtc.Api.SimplesNacional.AtividadeSimples.Repository;
+using CalculadoraRtc.Api.SimplesNacional.AtividadeSimples.Service;
 using CalculadoraRtc.Api.SimplesNacional.Repository;
 using CalculadoraRtc.Api.SimplesNacional.Service;
 using CalculadoraRtc.Api.SimplesNacional.Validation;

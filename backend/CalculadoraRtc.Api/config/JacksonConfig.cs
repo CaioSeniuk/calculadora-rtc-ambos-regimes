@@ -36,6 +36,7 @@ public static class JacksonConfig
         json.PropertyNameCaseInsensitive = false;
         json.Converters.Add(new OffsetDateTimeCustomDeserializer());
         json.Converters.Add(new TextoCustomDeserializer());
+        json.Converters.Add(new BigDecimalCustomDeserializer());
         // Jackson escreve o nome do enum, não o número.
         json.Converters.Add(new JsonStringEnumConverter());
     }

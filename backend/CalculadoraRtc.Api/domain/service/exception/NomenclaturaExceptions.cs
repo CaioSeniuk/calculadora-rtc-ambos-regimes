@@ -1,3 +1,5 @@
+using CalculadoraRtc.Api.Domain.Enumeration;
+
 namespace CalculadoraRtc.Api.Domain.Service.Exceptions;
 
 public abstract class ValidacaoException(string mensagem) : System.Exception(mensagem);

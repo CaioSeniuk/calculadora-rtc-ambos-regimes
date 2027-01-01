@@ -1,5 +1,5 @@
-using CalculadoraRtc.Api.AliquotaSimples.Model;
 using CalculadoraRtc.Api.Shared.Util;
+using CalculadoraRtc.Api.SimplesNacional.AliquotaSimples.Model;
 using CalculadoraRtc.Api.SimplesNacional.Collector;
 using CalculadoraRtc.Api.SimplesNacional.Entity;
 using CalculadoraRtc.Api.SimplesNacional.Enumeration;

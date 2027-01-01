@@ -1,10 +1,11 @@
-using CalculadoraRtc.Api.AliquotaSimples.Model;
 using CalculadoraRtc.Api.Shared.ExceptionHandler;
+using CalculadoraRtc.Api.SimplesNacional.AliquotaSimples.Model;
 using CalculadoraRtc.Api.SimplesNacional.Entity;
 using CalculadoraRtc.Api.SimplesNacional.Enumeration;
 using CalculadoraRtc.Api.SimplesNacional.ExceptionHandler;
 using CalculadoraRtc.Api.SimplesNacional.ExceptionHandler.Enumeration;
 using CalculadoraRtc.Api.SimplesNacional.Model.Input;
+
 using static CalculadoraRtc.Api.SimplesNacional.Validation.TextoEntradaSimples;
 
 namespace CalculadoraRtc.Api.SimplesNacional.Service;

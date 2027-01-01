@@ -15,12 +15,14 @@ public sealed class ContratoOpenApi : IAsyncLifetime
     private const string Admissibilidade = "a atividade só é admissível nos tpDoc com vínculo vigente na " +
         "associativa de tipos de DFE; sem vínculo vigente, não é admissível em nenhum";
 
-    private static readonly string[] TextosErradosDoJava =
+    private static readonly (string Errado, string Certo)[] CorrecoesAoJava =
     [
-        "atividade sem vínculo na associativa de tipos de DFE é admissível em qualquer tpDoc suportado pelo " +
-            "cálculo; atividade com vínculos, somente nos tpDoc vinculados",
-        "atividade sem vínculo na associativa de tipos de DFE é admissível em qualquer tpDoc suportado; com " +
-            "vínculos, somente nos tpDoc vinculados",
+        ("atividade sem vínculo na associativa de tipos de DFE é admissível em qualquer tpDoc suportado pelo " +
+            "cálculo; atividade com vínculos, somente nos tpDoc vinculados", Admissibilidade),
+        ("atividade sem vínculo na associativa de tipos de DFE é admissível em qualquer tpDoc suportado; com " +
+            "vínculos, somente nos tpDoc vinculados", Admissibilidade),
+        // O NBS dos exemplos do Java não existe no banco: o item voltaria com VSN-050.
+        ("\"114051000\"", "\"114051200\""),
     ];
 
     public JsonObject Java { get; } = Ler(Corrigir(File.ReadAllText(
@@ -66,11 +68,11 @@ public sealed class ContratoOpenApi : IAsyncLifetime
     private static JsonObject Ler(string json) => JsonNode.Parse(json)!.AsObject();
 
     // Falha se o trecho sumir do documento do Java, para a correção não ficar sobrando sem ninguém notar.
-    private static string Corrigir(string documento) => TextosErradosDoJava.Aggregate(documento, (texto, errado) =>
-        texto.Contains(errado, StringComparison.Ordinal)
-            ? texto.Replace(errado, Admissibilidade, StringComparison.Ordinal)
+    private static string Corrigir(string documento) => CorrecoesAoJava.Aggregate(documento, (texto, correcao) =>
+        texto.Contains(correcao.Errado, StringComparison.Ordinal)
+            ? texto.Replace(correcao.Errado, correcao.Certo, StringComparison.Ordinal)
             : throw new InvalidOperationException(
-                $"Trecho '{errado}' não encontrado; esperado no texto de docs/openapi-original.json."));
+                $"Trecho '{correcao.Errado}' não encontrado; esperado no texto de docs/openapi-original.json."));
 
     // O contrato é o da API publicada: as rotas de sonda só existem nos testes.
     private sealed class ApiSemSonda : ApiComBanco

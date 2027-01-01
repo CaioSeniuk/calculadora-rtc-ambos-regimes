@@ -1,8 +1,8 @@
-using CalculadoraRtc.Api.Config;
 using System.Text.Json.Serialization;
-using CalculadoraRtc.Api.AliquotaSimples.Model;
-using CalculadoraRtc.Api.AliquotaSimples.Serializer;
+using CalculadoraRtc.Api.Config;
 using CalculadoraRtc.Api.Shared.Util;
+using CalculadoraRtc.Api.SimplesNacional.AliquotaSimples.Model;
+using CalculadoraRtc.Api.SimplesNacional.AliquotaSimples.Serializer;
 using CalculadoraRtc.Api.SimplesNacional.Enumeration;
 
 namespace CalculadoraRtc.Api.SimplesNacional.Model.Output;

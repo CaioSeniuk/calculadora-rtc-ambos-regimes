@@ -22,7 +22,7 @@ O objetivo é ter, além do cálculo, uma **interface web interativa** e **banco
 | Repositório da Receita | Versão | Commit | Data | O que usamos | Situação do port |
 |---|---|---|---|---|---|
 | [calculadora-rtc-simples-nacional](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional/releases) | 1.0.2 | [`a926d5a`](https://github.com/ReceitaFederal/calculadora-rtc-simples-nacional/commit/a926d5a) | 19/11/2026 | código do cálculo | portado: cálculo assistido e não assistido, atividades e versão |
-| [calculadora-rtc-regime-regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/releases) | 1.7.3 | [`0d4b073`](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/commit/0d4b073) | 26/11/2026 | scripts do banco (até a `V0074`) | em andamento ([etapas 1 a 4](docs/arquitetura-regime-regular.md)); ainda sem endpoint |
+| [calculadora-rtc-regime-regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/releases) | 1.7.3 | [`0d4b073`](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular/commit/0d4b073) | 26/11/2026 | scripts do banco (até a `V0074`) | em andamento ([etapas 1 a 5](docs/arquitetura-regime-regular.md)); ainda sem endpoint |
 
 Ao atualizar para uma versão nova da Receita, atualize esta tabela e a versão do projeto no mesmo PR.
 
@@ -34,7 +34,7 @@ O que o port faz de forma diferente do Java está em [docs/diferencas-para-a-rec
 |---|---|
 | Cálculo de CBS e IBS no **Simples Nacional**, com o Imposto Seletivo informado | pronto |
 | Catálogo de atividades do Simples e consulta de erros | pronto |
-| Cálculo no **Regime Geral** (Regular) | em andamento: avaliador de expressões, dados de referência, modelos e Imposto Seletivo prontos ([etapas](docs/arquitetura-regime-regular.md)) |
+| Cálculo no **Regime Geral** (Regular) | em andamento: avaliador de expressões, dados de referência, modelos e cálculo por item do Imposto Seletivo, da CBS e do IBS prontos ([etapas](docs/arquitetura-regime-regular.md)) |
 | Interface web interativa | planejada |
 | Persistência local dos cálculos | planejada |
 

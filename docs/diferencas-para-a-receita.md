@@ -76,10 +76,12 @@ observado em execução.
 
 ## Regime Regular
 
-Referência: versão 1.7.3, commit `0d4b073`. Por enquanto só o avaliador, os dados de referência e o Imposto Seletivo.
+Referência: versão 1.7.3, commit `0d4b073`. Por enquanto só o avaliador, os dados de referência e o cálculo por item do Imposto Seletivo, da CBS e do IBS.
 
 | Ponto | Java | .NET | Efeito |
 |---|---|---|---|
 | Avaliador de expressões | JEXL | parser próprio com `+ - * /`, parênteses, números e variáveis | uma fórmula nova com outro operador falha; há teste com todas as do banco |
 | Número escrito na fórmula | `1.00` vira `double` (`1.0`) | mantém as casas (`1.00`) | mesmo valor, escala diferente antes do arredondamento |
-| Variável que o Imposto Seletivo não tem (`redutor`, `aliquotaEfetiva` e outras) | vale zero na fórmula | a fórmula falha | nenhum hoje: as classificações do imposto usam só os tratamentos 1 e 2, que não têm essas variáveis |
+| Variável que o tributo não tem (`redutor`, `ajuste` e outras) | vale zero na fórmula | a fórmula falha | nenhum hoje: as fórmulas em uso não têm essas variáveis, e há teste com todas as classificações sem ajuste |
+| Conta da monofasia na CBS e no IBS | existe, com alíquotas fixas no código, mas todo tratamento monofásico do banco para antes em "ainda não possui tratamento tributário implementado" | não existe; para no mesmo erro | nenhum hoje; se a Receita liberar a monofasia, a conta precisa ser portada |
+| CST inexistente no cálculo da CBS e do IBS | `NullPointerException` | erro de validação com o CST e a data | só a mensagem; o CST é validado antes do cálculo |

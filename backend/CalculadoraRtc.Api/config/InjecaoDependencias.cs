@@ -33,7 +33,8 @@ public static class InjecaoDependencias
         .AddAtividadesSimples()
         .AddVersao()
         .AddReferenciaRegimeRegular()
-        .AddImpostoSeletivo();
+        .AddImpostoSeletivo()
+        .AddCbsIbs();
 
     private static BancoReferencia AbrirBanco(IServiceProvider provider)
     {
@@ -63,6 +64,11 @@ public static class InjecaoDependencias
         .AddSingleton<AvaliadorExpressaoAritmetica>()
         .AddSingleton<AliquotaImpostoSeletivoService>()
         .AddSingleton<CalculoImpostoSeletivoService>();
+
+    private static IServiceCollection AddCbsIbs(this IServiceCollection services) => services
+        .AddSingleton<ClassificacaoCbsIbsRepository>()
+        .AddSingleton<AliquotaCbsIbsService>()
+        .AddSingleton<CalculoCbsIbsService>();
 
     private static IServiceCollection AddParametrizacaoSimples(this IServiceCollection services) => services
         .AddSingleton<TipoDfeCalculoSimplesRepository>()

@@ -1,3 +1,4 @@
+using CalculadoraRtc.Api.RegimeGeral.Enumeration;
 using CalculadoraRtc.Api.RegimeGeral.Model.Input;
 using CalculadoraRtc.Api.RegimeGeral.Repository;
 using CalculadoraRtc.Api.RegimeGeral.Service.CalculoTributo;
@@ -12,7 +13,7 @@ namespace CalculadoraRtc.Api.RegimeGeral.Service;
 public class AliquotaImpostoSeletivoService(
     AliquotaAdValoremRepository adValorem, AliquotaAdRemRepository adRem, AliquotaAdValoremServicoService servicos)
 {
-    private const long IdTributo = 1;
+    private const long IdTributo = (long)TributoEnum.IS;
     private const int PrimeiroAnoDeIncidencia = 2027;
 
     /// <summary>

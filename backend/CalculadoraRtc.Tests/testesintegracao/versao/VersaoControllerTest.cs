@@ -21,7 +21,7 @@ public class VersaoControllerTest(ApiComBanco api) : IClassFixture<ApiComBanco>
 
         Assert.Equal(HttpStatusCode.OK, resposta.StatusCode);
         var versao = (await resposta.Content.ReadFromJsonAsync<VersaoDomain>())!;
-        Assert.Equal("0.1.0", versao.VersaoApp);
+        Assert.Equal("0.2.0", versao.VersaoApp);
         Assert.Equal([versao.VersaoApp], resposta.Headers.GetValues("X-CALC-APP-VERSION"));
         Assert.Equal([versao.VersaoDb], resposta.Headers.GetValues("X-CALC-DB-VERSION"));
         Assert.NotEmpty(versao.VersaoDb);

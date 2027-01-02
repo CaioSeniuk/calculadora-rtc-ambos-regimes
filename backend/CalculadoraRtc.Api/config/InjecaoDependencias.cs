@@ -2,6 +2,7 @@ using CalculadoraRtc.Api.Domain.Repository;
 using CalculadoraRtc.Api.Domain.Service;
 using CalculadoraRtc.Api.RegimeGeral.Repository;
 using CalculadoraRtc.Api.RegimeGeral.Service;
+using CalculadoraRtc.Api.RegimeGeral.Service.CalculoTributo;
 using CalculadoraRtc.Api.Shared.Db;
 using CalculadoraRtc.Api.SimplesNacional.Adapter;
 using CalculadoraRtc.Api.SimplesNacional.AtividadeSimples.Repository;
@@ -31,7 +32,9 @@ public static class InjecaoDependencias
         .AddOperacaoSimples()
         .AddAtividadesSimples()
         .AddVersao()
-        .AddReferenciaRegimeRegular();
+        .AddReferenciaRegimeRegular()
+        .AddImpostoSeletivo()
+        .AddCbsIbs();
 
     private static BancoReferencia AbrirBanco(IServiceProvider provider)
     {
@@ -48,6 +51,7 @@ public static class InjecaoDependencias
         .AddSingleton<PercentualReducaoRepository>()
         .AddSingleton<AliquotaPadraoRepository>()
         .AddSingleton<AliquotaAdValoremRepository>()
+        .AddSingleton<AliquotaAdRemRepository>()
         .AddSingleton<RedutorCompraGovernamentalRepository>()
         .AddSingleton<TratamentoTributarioService>()
         .AddSingleton<PercentualReducaoService>()
@@ -55,6 +59,16 @@ public static class InjecaoDependencias
         .AddSingleton<AliquotaPadraoService>()
         .AddSingleton<AliquotaAdValoremServicoService>()
         .AddSingleton<RedutorCompraGovernamentalService>();
+
+    private static IServiceCollection AddImpostoSeletivo(this IServiceCollection services) => services
+        .AddSingleton<AvaliadorExpressaoAritmetica>()
+        .AddSingleton<AliquotaImpostoSeletivoService>()
+        .AddSingleton<CalculoImpostoSeletivoService>();
+
+    private static IServiceCollection AddCbsIbs(this IServiceCollection services) => services
+        .AddSingleton<ClassificacaoCbsIbsRepository>()
+        .AddSingleton<AliquotaCbsIbsService>()
+        .AddSingleton<CalculoCbsIbsService>();
 
     private static IServiceCollection AddParametrizacaoSimples(this IServiceCollection services) => services
         .AddSingleton<TipoDfeCalculoSimplesRepository>()

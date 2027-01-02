@@ -43,7 +43,7 @@ do port segue esse contrato, salvo nos pontos abaixo, em que o do Java não desc
 | atividade sem vínculo com tipo de DFE é admissível em qualquer `tpDoc` | não é admissível em nenhum: o item sai `NAO_CALCULADO`, como manda o script `V0050` |
 | exemplos com o NBS `114051000`, que não existe no banco: o de NFS-e volta com `VSN-050` | NBS `114051200`, que existe; todo exemplo de requisição calcula sem erro |
 
-A versão em `/api/versao` é a do port (`0.1.0`), não a do Java (`1.0.2`). O documento é OpenAPI `3.1.1`, a versão
+A versão em `/api/versao` é a do port (`0.2.0`), não a do Java (`1.0.2`). O documento é OpenAPI `3.1.1`, a versão
 que o gerador do .NET emite; o do Java é `3.1.0`.
 
 Com um `Content-Type` não aceito, o port responde 415 sem corpo. O Java provavelmente responde em `problem+json`,
@@ -76,9 +76,12 @@ observado em execução.
 
 ## Regime Regular
 
-Referência: versão 1.7.3, commit `0d4b073`. Por enquanto só o avaliador e os dados de referência.
+Referência: versão 1.7.3, commit `0d4b073`. Por enquanto só o avaliador, os dados de referência e o cálculo por item do Imposto Seletivo, da CBS e do IBS.
 
 | Ponto | Java | .NET | Efeito |
 |---|---|---|---|
 | Avaliador de expressões | JEXL | parser próprio com `+ - * /`, parênteses, números e variáveis | uma fórmula nova com outro operador falha; há teste com todas as do banco |
 | Número escrito na fórmula | `1.00` vira `double` (`1.0`) | mantém as casas (`1.00`) | mesmo valor, escala diferente antes do arredondamento |
+| Variável que o tributo não tem (`redutor`, `ajuste` e outras) | vale zero na fórmula | a fórmula falha | nenhum hoje: as fórmulas em uso não têm essas variáveis, e há teste com todas as classificações sem ajuste |
+| Conta da monofasia na CBS e no IBS | existe, com alíquotas fixas no código, mas todo tratamento monofásico do banco para antes em "ainda não possui tratamento tributário implementado" | não existe; para no mesmo erro | nenhum hoje; se a Receita liberar a monofasia, a conta precisa ser portada |
+| CST inexistente no cálculo da CBS e do IBS | `NullPointerException` | erro de validação com o CST e a data | só a mensagem; o CST é validado antes do cálculo |

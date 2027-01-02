@@ -43,7 +43,7 @@ do port segue esse contrato, salvo nos pontos abaixo, em que o do Java não desc
 | atividade sem vínculo com tipo de DFE é admissível em qualquer `tpDoc` | não é admissível em nenhum: o item sai `NAO_CALCULADO`, como manda o script `V0050` |
 | exemplos com o NBS `114051000`, que não existe no banco: o de NFS-e volta com `VSN-050` | NBS `114051200`, que existe; todo exemplo de requisição calcula sem erro |
 
-A versão em `/api/versao` é a do port (`0.1.0`), não a do Java (`1.0.2`). O documento é OpenAPI `3.1.1`, a versão
+A versão em `/api/versao` é a do port (`0.2.0`), não a do Java (`1.0.2`). O documento é OpenAPI `3.1.1`, a versão
 que o gerador do .NET emite; o do Java é `3.1.0`.
 
 Com um `Content-Type` não aceito, o port responde 415 sem corpo. O Java provavelmente responde em `problem+json`,

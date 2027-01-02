@@ -17,7 +17,7 @@ O objetivo é ter, além do cálculo, uma **interface web interativa** e **banco
 
 ## Versão de referência da Receita
 
-**Versão deste projeto: 0.1.0** (em desenvolvimento; definida em `backend/CalculadoraRtc.Api/CalculadoraRtc.Api.csproj`). Ela acompanha as versões abaixo; se a Receita publicar algo mais novo, este projeto está desatualizado.
+**Versão deste projeto: 0.2.0** (em desenvolvimento; definida em `backend/CalculadoraRtc.Api/CalculadoraRtc.Api.csproj`). Ela acompanha as versões abaixo; se a Receita publicar algo mais novo, este projeto está desatualizado.
 
 | Repositório da Receita | Versão | Commit | Data | O que usamos | Situação do port |
 |---|---|---|---|---|---|
@@ -302,7 +302,7 @@ Resposta `200`:
 
 ```json
 {
-  "versaoApp": "0.1.0",
+  "versaoApp": "0.2.0",
   "versaoDb": "V0074",
   "descricaoVersaoDb": "Ajusta as vigências das tabelas CLASSIF_NBS_INDOP_LC e INDICADOR_OPERACAO_IBS_CBS.",
   "dataVersaoDb": "2026-11-26",
